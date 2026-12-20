@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Куда уходит прибыль клиники? — Интерактивное КП на финансовую диагностику</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+          },
+          boxShadow: {
+            'soft': '0 4px 24px -4px rgba(15, 23, 42, 0.06), 0 2px 8px -2px rgba(15, 23, 42, 0.04)',
+            'elevated': '0 20px 40px -12px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-teal-100 selection:text-teal-900 pb-24 lg:pb-12">
+
+  <!-- ===================================================================== -->
+  <!-- ДЕМО-ПАНЕЛЬ СИМУЛЯЦИИ ВХОДОВ ИЗ ТЕСТА (Скрывается при печати PDF)     -->
+  <!-- ===================================================================== -->
+  <div id="demo-switcher-bar" class="print:hidden bg-slate-900 text-slate-200 border-b border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 font-semibold tracking-wide uppercase text-[10px]">
+          URL-роутинг / Тест
+        </span>
+        <span class="hidden sm:inline text-slate-400">Проверьте переходы с GET-параметрами:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" id="demo-route-buttons">
+        <!-- Заполняется из JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ШАПКА САЙТА                                                           -->
+  <!-- ===================================================================== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 print:static print:border-none">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Inline SVG Logo -->
+          <svg class="w-5 h-5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-bold text-slate-900 text-sm sm:text-base leading-tight">МедФинКонсалтинг</div>
+          <div class="text-[11px] sm:text-xs text-slate-500">Финансовая практика для клиник и медсетей</div>
+        </div>
+      </div>
+
+      <!-- Переключатель продуктов (Диагностика / Сопровождение) -->
+      <div id="header-product-tabs" class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 print:hidden">
+        <button type="button" data-switch-route="diagnostics"
+          class="product-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          Финансовая диагностика
+        </button>
+        <button type="button" data-switch-route="support"
+          class="product-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          Сопровождение и платежи
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 print:hidden">
+        <button type="button" id="header-share-mode-exit"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          Изменить параметры
+        </button>
+        <button type="button" id="btn-open-analytics-drawer"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition shadow-sm"
+          title="Показать события аналитики и поля для CRM">
+          <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+          <span class="hidden sm:inline">CRM &amp; Аналитика</span>
+          <span id="analytics-counter-badge" class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- ОСНОВНОЙ КОНТЕЙНЕР ПРИЛОЖЕНИЯ                                         -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+
+    <!-- Контекстный баннер при переходе из шуточного теста или партнёрской ссылки -->
+    <div id="context-bridge-banner" class="hidden mb-6 rounded-2xl p-4 sm:p-5 border shadow-sm transition-all">
+      <!-- Заполняется динамически -->
+    </div>
+
+    <!-- HERO-БЛОК -->
+    <section id="hero-section" class="mb-6 sm:mb-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="max-w-3xl">
+          <div id="hero-eyebrow" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold mb-3">
+            <!-- Заполняется динамически -->
+          </div>
+          <h1 id="hero-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <!-- Заполняется динамически -->
+          </h1>
+          <p id="hero-subtitle" class="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+            <!-- Заполняется динамически -->
+          </p>
+        </div>
+
+        <!-- Принцип доверия: без ввода коммерческих цифр -->
+        <div class="flex items-start gap-2.5 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm shrink-0 lg:max-w-xs">
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div class="text-xs text-slate-600 leading-snug">
+            <span class="font-semibold text-slate-900 block mb-0.5">Без финансовых сумм и оборотов</span>
+            Состав работ, сроки и образец отчёта открыты сразу — контакты нужны только для отправки PDF.
+          </div>
+        </div>
+      </div>
+
+      <!-- Мобильный переключатель продуктов -->
+      <div class="mt-4 flex md:hidden items-center bg-slate-200/70 p-1 rounded-xl print:hidden">
+        <button type="button" data-switch-route="diagnostics"
+          class="product-tab-btn flex-1 px-3 py-2 rounded-lg text-xs font-semibold transition-all">
+          Диагностика прибыли
+        </button>
+        <button type="button" data-switch-route="support"
+          class="product-tab-btn flex-1 px-3 py-2 rounded-lg text-xs font-semibold transition-all">
+          Сопровождение (Платежи)
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SPLIT-SCREEN WORKSPACE (Desktop: 5 cols Left / 7 cols Right)        -->
+    <!-- =================================================================== -->
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- ================================================================= -->
+      <!-- БЛОК А: ПАНЕЛЬ КОНФИГУРАЦИИ (ВВОДНЫЕ КЛИЕНТА)                     -->
+      <!-- ================================================================= -->
+      <aside id="configurator-panel" class="lg:col-span-5 lg:sticky lg:top-20 space-y-5 print:hidden">
+
+        <!-- Конфигуратор для ветки ДИАГНОСТИКА -->
+        <div id="config-diagnostics" class="bg-white rounded-3xl border border-slate-200 shadow-soft p-5 sm:p-6 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Параметры вашей клиники</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Документ справа обновляется мгновенно</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">3 шага</span>
+          </div>
+
+          <!-- ШАГ 1: Главная проблема -->
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center">1</span>
+              <h3 class="text-sm font-bold text-slate-900">Главная проблема сейчас</h3>
+            </div>
+            <div id="pain-options-container" class="space-y-2.5">
+              <!-- Генерируется из APP_CONFIG -->
+            </div>
+          </div>
+
+          <!-- ШАГ 2: Масштаб клиники -->
+          <div class="pt-4 border-t border-slate-100">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center">2</span>
+              <h3 class="text-sm font-bold text-slate-900">Масштаб и профиль клиники</h3>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Количество филиалов</label>
+                <div id="branches-selector" class="grid grid-cols-3 gap-2">
+                  <!-- Генерируется из APP_CONFIG -->
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Количество юрлиц (включая ИП)</label>
+                <div id="entities-selector" class="grid grid-cols-3 gap-2">
+                  <!-- Генерируется из APP_CONFIG -->
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Численность персонала (врачи + штат)</label>
+                <div id="staff-selector" class="grid grid-cols-2 gap-2">
+                  <!-- Генерируется из APP_CONFIG -->
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Многопрофильность клиники</label>
+                <div id="profile-selector" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2">
+                  <!-- Генерируется из APP_CONFIG -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ШАГ 3: Какие отчёты уже собираются -->
+          <div class="pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center">3</span>
+                <h3 class="text-sm font-bold text-slate-900">Какие отчёты есть регулярно</h3>
+              </div>
+              <span class="text-[11px] text-slate-400">Можно несколько</span>
+            </div>
+            <div id="reports-options-container" class="space-y-2">
+              <!-- Генерируется из APP_CONFIG -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Конфигуратор для ветки СОПРОВОЖДЕНИЕ (Платежи / Кассовые разрывы) -->
+        <div id="config-support" class="hidden bg-white rounded-3xl border border-slate-200 shadow-soft p-5 sm:p-6 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Модули сопровождения</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Платёжный блок уже включён в основу</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-[11px] font-semibold">Ежемесячно</span>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center">1</span>
+              <h3 class="text-sm font-bold text-slate-900">Состав блоков сопровождения</h3>
+            </div>
+            <div id="support-blocks-container" class="space-y-2.5">
+              <!-- Генерируется из APP_CONFIG -->
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center">2</span>
+              <h3 class="text-sm font-bold text-slate-900">Масштаб и профиль клиники</h3>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Количество филиалов</label>
+                <div id="support-branches-selector" class="grid grid-cols-3 gap-2"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Количество юрлиц / расчётных счетов</label>
+                <div id="support-entities-selector" class="grid grid-cols-3 gap-2"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Численность персонала (врачи + штат)</label>
+                <div id="support-staff-selector" class="grid grid-cols-2 gap-2"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Многопрофильность клиники</label>
+                <div id="support-profile-selector" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ================================================================= -->
+      <!-- БЛОК Б: ЖИВОЙ ПРЕДПРОСМОТР ПРОГРАММЫ (ДИНАМИЧЕСКИЙ ДОКУМЕНТ КП)   -->
+      <!-- ================================================================= -->
+      <section id="proposal-document-wrapper" class="lg:col-span-7">
+        <div id="proposal-document" class="bg-white rounded-3xl border border-slate-200 shadow-elevated overflow-hidden">
+
+          <!-- Шапка живого документа КП -->
+          <div class="bg-slate-900 text-white p-5 sm:p-7 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span id="doc-badge-type" class="px-2.5 py-1 rounded-lg bg-teal-500/20 border border-teal-400/30 text-teal-300 text-[11px] font-semibold uppercase tracking-wider">
+                    Программа диагностики
+                  </span>
+                  <span id="doc-badge-complexity" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-medium">
+                    Базовый масштаб
+                  </span>
+                  <span id="doc-badge-shared" class="hidden px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-300/30 text-amber-200 text-[11px] font-semibold">
+                    Персональное КП
+                  </span>
+                </div>
+                <h2 id="doc-title" class="text-xl sm:text-2xl font-bold tracking-tight leading-snug">
+                  <!-- Динамический заголовок -->
+                </h2>
+                <p id="doc-subtitle" class="text-slate-300 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                  <!-- Динамический подзаголовок -->
+                </p>
+              </div>
+
+              <!-- Ориентир по срокам и бюджету (снятие страха «кота в мешке») -->
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 sm:p-4 sm:min-w-[230px] shrink-0">
+                <div class="text-[11px] uppercase tracking-wider text-slate-300 font-medium">Ориентир реализации</div>
+                <div id="doc-duration" class="text-lg sm:text-xl font-extrabold text-white mt-0.5 tabular-nums">
+                  10–12 раб. дней
+                </div>
+                <div class="mt-2 pt-2 border-t border-white/15">
+                  <div class="text-[11px] text-slate-300">Предварительная стоимость:</div>
+                  <div id="doc-price-range" class="text-base font-extrabold text-teal-300 tabular-nums mt-0.5">95 000 – 110 000 ₽</div>
+                </div>
+                <div id="doc-duration-note" class="text-[10px] text-slate-400 mt-1 leading-tight">
+                  Точная смета фиксируется после 15-мин сверки вводных
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Тело документа КП -->
+          <div class="p-5 sm:p-7 space-y-7">
+
+            <!-- СЕКЦИЯ 1: Статус готовности данных и Этап 0 (Анти-обещание) -->
+            <div id="doc-stage-zero-container">
+              <!-- Генерируется динамически -->
+            </div>
+
+            <!-- СЕКЦИЯ 2: Образец итогового отчёта с подсвеченными аномалиями -->
+            <div id="doc-sample-report-section" class="space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Пример результата</div>
+                  <h3 id="sample-report-title" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
+                    Образец итогового отчёта
+                  </h3>
+                </div>
+                <button type="button" id="btn-expand-report-modal"
+                  class="print:hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                  <svg class="w-4 h-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                  </svg>
+                  Развернуть отчёт на весь экран
+                </button>
+              </div>
+
+              <p id="sample-report-caption" class="text-xs text-slate-500">
+                Обезличенный пример реальной клиники. Нажмите на подсвеченные красные флаги, чтобы увидеть разбор CFO.
+              </p>
+
+              <!-- Интерактивная таблица для Desktop (md+) -->
+              <div id="sample-report-desktop" class="hidden md:block rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+                <!-- Генерируется динамически -->
+              </div>
+
+              <!-- Карточки для Mobile (< md) -->
+              <div id="sample-report-mobile" class="md:hidden space-y-2.5">
+                <!-- Генерируется динамически -->
+              </div>
+
+              <!-- Подсвеченная аномалия (Вывод CFO под отчётом) -->
+              <div id="sample-report-anomaly-box" class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4 flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div class="text-xs sm:text-sm text-rose-950 leading-relaxed">
+                  <span class="font-bold text-rose-800 block mb-0.5">На что смотрит финдиректор в этом отчёте (типовая аномалия):</span>
+                  <span id="sample-report-anomaly-text"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- СЕКЦИЯ 3: Состав работ и этапы проекта -->
+            <div class="pt-5 border-t border-slate-100 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700">План проекта</div>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Предварительный состав работ</h3>
+                </div>
+                <span id="scope-count-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                  4 этапа
+                </span>
+              </div>
+
+              <div id="work-scope-list" class="space-y-2.5">
+                <!-- Генерируется динамически (вкл. Этап 0, срез по филиалам, консолидацию юрлиц) -->
+              </div>
+            </div>
+
+            <!-- СЕКЦИЯ 4: Матрица «Исходные данные -> Решения собственника» -->
+            <div class="pt-5 border-t border-slate-100">
+              <div class="mb-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Вход и результат</div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Какие данные нужны и какие решения вы примете</h3>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Колонка 1: Исходные данные -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+                  <div class="flex items-center gap-2 mb-3">
+                    <div class="w-7 h-7 rounded-lg bg-slate-200/80 text-slate-700 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-900">Понадобится от клиники</h4>
+                  </div>
+                  <ul id="matrix-inputs-list" class="space-y-2 text-xs sm:text-sm text-slate-600">
+                    <!-- Динамический список -->
+                  </ul>
+                </div>
+
+                <!-- Колонка 2: Решения собственника -->
+                <div class="rounded-2xl bg-teal-50/60 border border-teal-200/80 p-4 sm:p-5">
+                  <div class="flex items-center gap-2 mb-3">
+                    <div class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-900">Решения по итогам</h4>
+                  </div>
+                  <ul id="matrix-decisions-list" class="space-y-2 text-xs sm:text-sm text-slate-700">
+                    <!-- Динамический список -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- СЕКЦИЯ 5: Что вы получаете на руки (Артефакты) -->
+            <div class="pt-5 border-t border-slate-100">
+              <div class="mb-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Фиксируемые артефакты</div>
+                <h3 id="artifacts-section-title" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Что вы получаете на руки по итогам проекта</h3>
+              </div>
+
+              <div id="artifacts-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Динамические карточки артефактов -->
+              </div>
+            </div>
+
+            <!-- СЕКЦИЯ 6: Предварительный ориентировочный расчёт стоимости -->
+            <div id="doc-cost-breakdown-section" class="pt-5 border-t border-slate-100 space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Прозрачное ценообразование</div>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Предварительный ориентировочный расчёт стоимости</h3>
+                </div>
+                <span id="cost-period-badge" class="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold">
+                  Разовый проект
+                </span>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+                <!-- Детализация по каждому показателю -->
+                <div id="cost-breakdown-rows" class="divide-y divide-slate-200/80 px-4 sm:px-5">
+                  <!-- Генерируется динамически -->
+                </div>
+
+                <!-- Итоговая вилка -->
+                <div class="bg-slate-900 text-white px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-semibold text-slate-300">Ориентировочная стоимость с учётом ваших параметров</div>
+                    <div id="cost-breakdown-footnote" class="text-[11px] text-slate-400 mt-0.5">
+                      Меняется в реальном времени при выборе филиалов, юрлиц, персонала и профиля
+                    </div>
+                  </div>
+                  <div class="text-left sm:text-right shrink-0">
+                    <div id="cost-breakdown-total" class="text-lg sm:text-xl font-extrabold text-teal-300 tabular-nums">
+                      95 000 – 110 000 ₽
+                    </div>
+                    <div id="cost-breakdown-sub" class="text-[10px] text-slate-400">Без НДС · фикс в договоре после сверки вводных</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- БЛОК КОНВЕРСИИ (CTA) -->
+            <div id="cta-block" class="pt-6 border-t border-slate-200 print:hidden">
+              <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 p-5 sm:p-6 text-white shadow-lg">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1.5">
+                    <h3 id="cta-card-title" class="text-base sm:text-lg font-bold text-white">
+                      Готово к обсуждению с партнёром или командой
+                    </h3>
+                    <p id="cta-card-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
+                      Отправим оформленную PDF-версию этого КП, чек-лист данных для бухгалтерии и постоянную ссылку.
+                    </p>
+                  </div>
+                  <div class="flex flex-col gap-2 shrink-0">
+                    <button type="button" id="btn-primary-cta"
+                      class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 active:scale-[0.99] text-slate-950 font-bold text-sm shadow-lg shadow-teal-500/20 transition flex items-center justify-center gap-2">
+                      <span id="primary-cta-label">Получить программу диагностики для моей клиники</span>
+                      <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    </button>
+                    <button type="button" id="btn-print-kp"
+                      class="hidden w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition items-center justify-center gap-1.5">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                      </svg>
+                      Скачать / распечатать PDF
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- МОБИЛЬНАЯ ЗАКРЕПЛЁННАЯ НИЖНЯЯ ПЛАШКА (UX-паттерн для смартфонов)      -->
+  <!-- ===================================================================== -->
+  <div id="mobile-sticky-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-elevated print:hidden">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div id="mobile-bar-summary" class="text-xs font-bold text-slate-900 truncate">
+          Ваша программа готова (4 этапа)
+        </div>
+        <div id="mobile-bar-sub" class="text-[11px] text-slate-500 truncate">
+          10–12 раб. дней · от 95 000 ₽
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="mobile-bar-scroll-btn"
+          class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+          Отчёт
+        </button>
+        <button type="button" id="mobile-bar-cta-btn"
+          class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+          Получить КП
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО: РАЗВЁРНУТЫЙ ОБРАЗЕЦ ОТЧЁТА НА ВЕСЬ ЭКРАН              -->
+  <!-- ===================================================================== -->
+  <div id="report-fullscreen-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Полный образец отчёта</span>
+          <h3 id="modal-report-title" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+        </div>
+        <button type="button" data-close-modal="report-fullscreen-modal"
+          class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
+        <div class="text-xs text-slate-500">
+          Все суммы приведены на обезличенном примере клиники (в тыс. ₽ / месяц). Нажмите на красную метку для пояснения.
+        </div>
+        <div id="modal-report-table-wrap" class="overflow-x-auto rounded-2xl border border-slate-200">
+          <!-- Полная таблица -->
+        </div>
+        <div id="modal-report-anomaly" class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-950">
+          <!-- Пояснение аномалии -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО: ФОРМА ЗАХВАТА КОНТАКТА И THANK YOU STATE              -->
+  <!-- ===================================================================== -->
+  <div id="lead-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden my-auto">
+
+      <!-- Состояние 1: Форма -->
+      <div id="lead-modal-form-view">
+        <div class="bg-slate-900 text-white px-6 py-5 flex items-start justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-teal-500/20 text-teal-300 text-[11px] font-semibold mb-2">
+              Персональный комплект документов
+            </span>
+            <h3 class="text-lg sm:text-xl font-bold leading-snug">
+              Отправим оформленную версию этого КП для обсуждения с партнёром или командой
+            </h3>
+          </div>
+          <button type="button" data-close-modal="lead-modal"
+            class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="lead-capture-form" class="p-6 space-y-4" novalidate>
+          <!-- Что конкретно придёт в письме -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs text-slate-700">
+            <div class="font-bold text-slate-900">В письме сразу получите:</div>
+            <div class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              <span id="form-offer-item-1">PDF-файл с выбранным объёмом работ и образцом отчёта</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              <span>Чек-лист исходных данных — можно сразу переслать главбуху или управляющему</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              <span>Постоянную ссылку на это КП + понятный следующий шаг</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="input-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Ваше имя <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="input-name" required placeholder="Например, Александр"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none text-sm transition" />
+            <p id="err-name" class="hidden text-xs text-rose-600 mt-1">Укажите имя для обложки КП</p>
+          </div>
+
+          <div>
+            <label for="input-email" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Рабочий или личный Email <span class="text-rose-500">*</span>
+            </label>
+            <input type="email" id="input-email" required placeholder="owner@clinic.ru"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none text-sm transition" />
+            <p id="err-email" class="hidden text-xs text-rose-600 mt-1">Введите корректный email для отправки PDF</p>
+          </div>
+
+          <!-- CRO-гипотеза: опциональный переключатель для мессенджера -->
+          <div class="rounded-2xl border border-slate-200 p-3.5 bg-white">
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <span class="text-xs font-semibold text-slate-800 block">Продублировать ссылку в Telegram / WhatsApp</span>
+                <span class="text-[11px] text-slate-500">Удобно, чтобы сразу переслать партнёру с телефона (необязательно)</span>
+              </div>
+              <input type="checkbox" id="toggle-messenger" class="sr-only peer" />
+              <div class="w-10 h-6 bg-slate-200 peer-checked:bg-teal-600 rounded-full relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
+            </label>
+            <div id="messenger-input-wrap" class="hidden mt-3 pt-3 border-t border-slate-100">
+              <input type="text" id="input-messenger" placeholder="@username или +7 (999) 000-00-00"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none text-sm transition" />
+            </div>
+          </div>
+
+          <!-- Согласие на обработку ПДн -->
+          <div>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="input-consent" checked
+                class="mt-0.5 w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+              <span class="text-[11px] text-slate-500 leading-snug">
+                Соглашаюсь на обработку персональных данных для отправки коммерческого предложения. Обещаем не передавать контакт третьим лицам и не докучать холодными звонками.
+              </span>
+            </label>
+            <p id="err-consent" class="hidden text-xs text-rose-600 mt-1">Необходимо согласие на отправку материалов</p>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-sm shadow-md transition">
+            Отправить программу и чек-лист данных
+          </button>
+        </form>
+      </div>
+
+      <!-- Состояние 2: Экран благодарности (Thank You State) -->
+      <div id="lead-modal-thankyou-view" class="hidden p-6 space-y-5">
+        <div class="flex items-start justify-between">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <button type="button" data-close-modal="lead-modal"
+            class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Программа отправлена!</h3>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Мы направили оформленный PDF, чек-лист данных и ссылку на почту <span id="ty-email-display" class="font-bold text-slate-900"></span>.
+          </p>
+        </div>
+
+        <!-- Персональная ссылка для шаринга с партнёром -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+          <div class="text-xs font-bold text-slate-800">Постоянная ссылка на это КП (для партнёра или главбуха):</div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="ty-share-url" readonly
+              class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 font-mono truncate" />
+            <button type="button" id="btn-copy-share-link"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition">
+              Скопировать
+            </button>
+          </div>
+          <button type="button" id="btn-preview-partner-view"
+            class="text-xs font-semibold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1">
+            Посмотреть, как КП откроется у партнёра →
+          </button>
+        </div>
+
+        <!-- Мягкий второй шаг: выбор слота на 15-минутный разбор -->
+        <div class="rounded-2xl border border-teal-200 bg-teal-50/50 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-900">Хотите разобрать вводные быстрее?</div>
+              <div class="text-[11px] text-slate-600">Выберите удобный слот на 15-минутный созвон для точной сметы</div>
+            </div>
+          </div>
+          <div id="slot-picker-container" class="grid grid-cols-2 gap-2">
+            <button type="button" data-slot="Завтра, 11:00 (МСК)" class="slot-btn px-3 py-2 rounded-xl bg-white border border-teal-200 hover:border-teal-500 text-xs font-semibold text-slate-800 transition">Завтра, 11:00</button>
+            <button type="button" data-slot="Завтра, 16:30 (МСК)" class="slot-btn px-3 py-2 rounded-xl bg-white border border-teal-200 hover:border-teal-500 text-xs font-semibold text-slate-800 transition">Завтра, 16:30</button>
+            <button type="button" data-slot="Послезавтра, 10:30 (МСК)" class="slot-btn px-3 py-2 rounded-xl bg-white border border-teal-200 hover:border-teal-500 text-xs font-semibold text-slate-800 transition">Послезавтра, 10:30</button>
+            <button type="button" data-slot="Послезавтра, 15:00 (МСК)" class="slot-btn px-3 py-2 rounded-xl bg-white border border-teal-200 hover:border-teal-500 text-xs font-semibold text-slate-800 transition">Послезавтра, 15:00</button>
+          </div>
+          <div id="slot-confirmed-msg" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ПАНЕЛЬ ИНСПЕКТОРА АНАЛИТИКИ И CRM (Slide-over Drawer)                 -->
+  <!-- ===================================================================== -->
+  <div id="analytics-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex justify-end">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">События аналитики &amp; CRM-поля</h3>
+          <p class="text-[11px] text-slate-400">Реальная передача в Метрику/GA4 и amoCRM/Битрикс24</p>
+        </div>
+        <button type="button" data-close-modal="analytics-drawer-backdrop"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Скрытые поля сделки CRM (JSON)</div>
+          <pre id="crm-payload-preview" class="bg-slate-900 text-teal-300 rounded-2xl p-4 text-[11px] font-mono overflow-x-auto leading-relaxed"></pre>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Журнал событий (Event Log)</span>
+            <button type="button" id="btn-clear-events" class="text-[11px] text-slate-400 hover:text-slate-700">Очистить</button>
+          </div>
+          <div id="analytics-events-list" class="space-y-2">
+            <!-- Список событий -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ТОСТ-УВЕДОМЛЕНИЕ (Замена alert)                                       -->
+  <!-- ===================================================================== -->
+  <div id="toast-notification" class="hidden fixed top-20 right-4 sm:right-6 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+    <span class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ЛОГИКА ПРИЛОЖЕНИЯ И ЕДИНЫЙ JSON-КОНФИГ                                -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * ЕДИНЫЙ JSON-КОНФИГ (config.json)
+     * Вся логика текстов, сценариев, образцов отчётов, коэффициентов сроков
+     * и URL-баннеров вынесена сюда — маркетолог может редактировать без правки кода.
+     * =========================================================================
+     */
+    const APP_CONFIG = {
+      // Демо-пресеты для быстрого тестирования URL-роутинга из шапки
+      demoRoutes: [
+        { id: 'direct', label: 'Прямой вход', query: '' },
+        { id: 'quiz_profit', label: 'Тест: Прибыль', query: '?from=quiz&route=diagnostics&pain=profit' },
+        { id: 'quiz_dir', label: 'Тест: Направления', query: '?from=quiz&route=diagnostics&pain=directions' },
+        { id: 'quiz_costs', label: 'Тест: ФОТ и материалы', query: '?from=quiz&route=diagnostics&pain=costs' },
+        { id: 'quiz_pay', label: 'Тест: Платежи → Сопровождение', query: '?from=quiz&route=support&block=payments' },
+      ],
+
+      // Маппинг GET-параметра pain -> внутренний ключ сценария
+      painParamMap: {
+        profit: 'pain_1',
+        directions: 'pain_2',
+        costs: 'pain_3',
+      },
+
+      // Контекстные баннеры-мостики для трафика из шуточного теста
+      quizBanners: {
+        pain_1: {
+          tone: 'teal',
+          badge: 'Результат теста: разрыв между выручкой и прибылью',
+          title: 'Тест показал, что оборот клиники не превращается в чистые деньги на счёте',
+          text: 'Мы уже выбрали сценарий «Выручка растёт, а прибыль нет». Уточните масштаб и текущие отчёты — ниже сразу соберётся план поиска утечки.'
+        },
+        pain_2: {
+          tone: 'teal',
+          badge: 'Результат теста: слепые зоны по направлениям',
+          title: 'Тест показал риск скрытых убытков в отдельных направлениях клиники',
+          text: 'Мы предвыбрали диагностику рентабельности направлений. Посмотрите на примере ниже, как популярное направление может работать в минус.'
+        },
+        pain_3: {
+          tone: 'teal',
+          badge: 'Результат теста: перекос в ФОТ и закупках',
+          title: 'Тест указал на ускоренный рост расходов на персонал и расходные материалы',
+          text: 'Ниже собрана программа аудита системы мотивации врачей и контроля списания материалов. Уточните масштаб клиники для оценки сроков.'
+        },
+        support_payments: {
+          tone: 'indigo',
+          badge: 'Результат теста: хаос в платежах и кассовые разрывы',
+          title: 'По итогам теста: главная боль — хаос в платежах и риск кассовых разрывов',
+          text: 'Мы перевели вас сразу на экран финансового сопровождения и уже добавили платёжный блок (платёжный календарь, регламент заявок, контроль разрывов) в состав работ.'
+        }
+      },
+
+      // Опции масштаба с коэффициентами сроков и бюджета
+      scale: {
+        branches: [
+          { id: '1', label: '1 филиал', extraDays: 0, priceMult: 1.0, supportExtra: 0, multiFlag: false },
+          { id: '2-3', label: '2–3 филиала', extraDays: 3, priceMult: 1.30, supportExtra: 25000, multiFlag: true },
+          { id: '4+', label: '4 и более', extraDays: 6, priceMult: 1.65, supportExtra: 55000, multiFlag: true },
+        ],
+        entities: [
+          { id: '1', label: '1 юрлицо / ИП', extraDays: 0, priceMult: 1.0, supportExtra: 0, multiFlag: false },
+          { id: '2', label: '2 юрлица', extraDays: 2, priceMult: 1.20, supportExtra: 15000, multiFlag: true },
+          { id: '3+', label: '3 и более', extraDays: 4, priceMult: 1.40, supportExtra: 35000, multiFlag: true },
+        ],
+        staff: [
+          { id: 'up_to_20', label: 'До 20 чел.', shortLabel: 'до 20 сотр.', extraDays: 0, extraPrice: 0, supportExtra: 0, note: 'Базовый объём ведомостей и схем ФОТ' },
+          { id: '21-50', label: '21–50 чел.', shortLabel: '21–50 сотр.', extraDays: 1, extraPrice: 15000, supportExtra: 10000, note: 'Расширенный расчёт ФОТ и мотивации врачей' },
+          { id: '51-100', label: '51–100 чел.', shortLabel: '51–100 сотр.', extraDays: 2, extraPrice: 35000, supportExtra: 25000, note: 'Сложная структура ФОТ, смены и бонусные сетки' },
+          { id: '100+', label: 'Более 100 чел.', shortLabel: '100+ сотр.', extraDays: 4, extraPrice: 60000, supportExtra: 45000, note: 'Крупный штат, многоуровневая система мотивации' },
+        ],
+        profile: [
+          { id: 'mono', label: 'Монопрофиль', sub: '1–2 направления', extraDays: 0, extraPrice: 0, supportExtra: 0, multiFlag: false, note: 'Простая структура услуг и расходников' },
+          { id: 'medium', label: '3–5 направлений', sub: 'Несколько профилей', extraDays: 2, extraPrice: 20000, supportExtra: 15000, multiFlag: true, note: 'Распределение косвенных затрат по направлениям' },
+          { id: 'multi', label: 'Многопрофильная', sub: '6+ направлений', extraDays: 4, extraPrice: 45000, supportExtra: 30000, multiFlag: true, note: 'Сложная аллокация кабинетов, маркетинга и складов' },
+        ],
+      },
+
+      // Чекбоксы текущих отчётов клиники
+      reports: [
+        { id: 'rep_mis', label: 'Выгрузка выручки и оказанных услуг из МИС', hint: 'Медицинская информ. система (Ident, Medesk, 1С:Медицина и др.)', exclusive: false },
+        { id: 'rep_dds', label: 'Отчёт о движении денег (ДДС) по статьям', hint: 'Регулярный учёт поступлений и оплат по счетам и кассе', exclusive: false },
+        { id: 'rep_pnl', label: 'Управленческий отчёт о прибылях и убытках (ОПиУ / P&L)', hint: 'Свод доходов и расходов методом начисления', exclusive: false },
+        { id: 'rep_stock', label: 'Учёт списания расходных материалов по услугам/кабинетам', hint: 'Складской учёт расходников и лаборатории', exclusive: false },
+        { id: 'rep_none', label: 'Только бухгалтерская отчётность (1С) / учёт ведётся фрагментарно', hint: 'Отметьте, если управленческие отчёты пока не собираются', exclusive: true },
+      ],
+
+      // Настройки Этапа 0 (Анти-обещание при неполных данных)
+      stageZero: {
+        extraDaysMin: 5,
+        extraDaysMax: 7,
+        extraPrice: 35000,
+        stepTitle: 'Этап 0: Сборка и сверка фактической базы (МИС ↔ Банк/Касса ↔ Склад)',
+        stepDuration: '5–7 раб. дней',
+        stepDesc: 'Устраняем разрыв между оказанными услугами в МИС, реальными деньгами в банке/кассе и списаниями склада. Очищаем выручку от авансов, депозитов, рассрочек и переделок, чтобы не принять чужие деньги за прибыль клиники.',
+        warningByPain: {
+          pain_1: 'чистую прибыль клиники без искажения авансами и дебиторкой',
+          pain_2: 'достоверную рентабельность по направлениям',
+          pain_3: 'реальную себестоимость услуг и перерасход материалов'
+        }
+      },
+
+      // Автоматически добавляемые пункты по масштабу
+      scaleWorkItems: {
+        multiBranch: {
+          title: 'Сравнительный срез по филиалам и исключение перекрёстного субсидирования',
+          duration: '2–3 раб. дня',
+          desc: 'Выявляем ситуацию, когда сильный флагманский филиал скрыто оплачивает постоянные расходы или убытки другого отделения.'
+        },
+        multiEntity: {
+          title: 'Консолидация данных группы юрлиц с очисткой внутренних переводов',
+          duration: '2–3 раб. дня',
+          desc: 'Сводим картину по всем ООО и ИП в единый контур, исключая двойной счёт от займов, перемещений и внутренних расчётов.'
+        }
+      },
+
+      // Артефакты разового проекта диагностики
+      diagnosticsArtifacts: [
+        {
+          icon: 'report',
+          title: 'Итоговый аналитический отчёт',
+          desc: 'В формате выбранного сценария на реальных цифрах вашей клиники с расшифровкой каждой статьи.'
+        },
+        {
+          icon: 'list',
+          title: 'Список приоритетных точек потерь',
+          desc: 'Перечень конкретных вопросов к управлению, ранжированный по влиянию на чистую прибыль в рублях.'
+        },
+        {
+          icon: 'meeting',
+          title: 'Рабочая встреча с собственником',
+          desc: 'Установочный созвон и итоговый разбор цифр с медицинским финдиректором + план действий на 90 дней.'
+        }
+      ],
+
+      // 3 ОСНОВНЫХ СЦЕНАРИЯ ДИАГНОСТИКИ
+      diagnosticsScenarios: {
+        pain_1: {
+          id: 'pain_1',
+          shortTitle: 'Выручка растёт, а прибыль нет',
+          tag: 'Мост прибыли · P&L + Касса',
+          desc: 'Оборот клиники увеличивается, но на расчётном счёте и в дивидендах денег больше не становится.',
+          baseDaysMin: 8,
+          baseDaysMax: 10,
+          basePrice: 95000,
+          docTitle: 'Финансовая диагностика: поиск утечки между выручкой и чистой прибылью',
+          docSubtitle: 'Собираем реальный «Мост прибыли» (МИС + Касса + P&L) и находим статьи, которые съедают рост оборота.',
+          reportTitle: 'Образец отчёта: «Мост прибыли клиники (P&L + Касса)»',
+          reportColumns: ['Показатель (тыс. ₽ / мес)', 'Было (6 мес. назад)', 'Сейчас', 'Динамика / Флаг CFO'],
+          reportRows: [
+            {
+              metric: 'Выручка оказано (начислено в МИС)',
+              prev: '4 800',
+              curr: '5 860',
+              delta: '+22,1%',
+              isAnomaly: false
+            },
+            {
+              metric: 'Поступления денег (Банк + Касса, в т.ч. авансы)',
+              prev: '4 920',
+              curr: '6 310',
+              delta: '+450 тыс. авансов',
+              isAnomaly: true,
+              tooltip: 'Иллюзия кассы: +450 тыс. ₽ на счёте — это предоплаты пациентов за будущее ортопедическое и ортодонтическое лечение, а не заработанная прибыль.'
+            },
+            {
+              metric: 'Прямые расходы (ФОТ врачей, материалы, лаб., эквайринг)',
+              prev: '-2 210',
+              curr: '-2 870',
+              delta: '49,0% выручки',
+              isAnomaly: false
+            },
+            {
+              metric: 'Валовая прибыль клиники',
+              prev: '2 590',
+              curr: '2 990',
+              delta: '+15,4%',
+              isBold: true,
+              isAnomaly: false
+            },
+            {
+              metric: 'Постоянные и косвенные расходы (аренда, маркетинг, админы)',
+              prev: '-1 725',
+              curr: '-2 460',
+              delta: '+42,6% (быстрее оборота)',
+              isAnomaly: true,
+              tooltip: 'Красный флаг: постоянные затраты (раздутый ФОТ админов, маркетинг без контроля ROMI и новая аренда) выросли почти вдвое быстрее выручки.'
+            },
+            {
+              metric: 'Чистая прибыль (и маржа)',
+              prev: '865 (18,0%)',
+              curr: '530 (9,0%)',
+              delta: '−9 п.п. маржи',
+              isBold: true,
+              isAnomaly: true,
+              tooltip: 'При росте оборота на +1,06 млн ₽ собственник потерял 335 тыс. ₽ чистой прибыли ежемесячно.'
+            }
+          ],
+          anomalySummary: 'Выручка клиники выросла на +22%, а в кассе стало больше денег за счёт авансов пациентов. Но после очистки от предоплат и роста постоянных расходов (+42,6%) чистая маржа упала вдвое — с 18% до 9%.',
+          workSteps: [
+            {
+              title: 'Сбор и нормализация отчёта о прибылях и убытках (P&L) за 3–6 месяцев',
+              duration: '3–4 раб. дня',
+              desc: 'Разделяем начисленную выручку МИС и кассовые поступления, очищаем картину от авансов, депозитов и возвратов.'
+            },
+            {
+              title: 'Факторный анализ «Мост прибыли» и структуры постоянных затрат',
+              duration: '3 раб. дня',
+              desc: 'Сравниваем темпы роста выручки, прямых расходов и постоянной базы (аренда, маркетинг, админперсонал, кредиты).'
+            },
+            {
+              title: 'Расчёт точки безубыточности и подготовка карты управленческих решений',
+              duration: '2–3 раб. дня',
+              desc: 'Фиксируем минимальный оборот для работы в ноль и формируем план возврата целевой маржинальности.'
+            }
+          ],
+          inputsNeeded: [
+            'Выписки по всем расчётным счетам и кассе за последние 3–6 месяцев',
+            'Свод оказанных услуг и начислений из МИС по месяцам',
+            'Реестр постоянных расходов (аренда, маркетинг, налоги, кредиты/лизинг)',
+            'Сводная ведомость ФОТ (врачи, ассистенты, администраторы, управление)'
+          ],
+          decisionsUnlocked: [
+            'Увидеть реальную чистую прибыль клиники без иллюзии пациентских авансов',
+            'Точно определить статьи расходов, которые «съели» рост выручки',
+            'Зафиксировать точку безубыточности и безопасный размер дивидендов собственника'
+          ]
+        },
+
+        pain_2: {
+          id: 'pain_2',
+          shortTitle: 'Не знаю, какие направления зарабатывают',
+          tag: 'Юнит-экономика · По направлениям',
+          desc: 'В клинике несколько отделений, но непонятно, кто реально приносит прибыль, а кто работает в ноль или минус.',
+          baseDaysMin: 10,
+          baseDaysMax: 12,
+          basePrice: 115000,
+          docTitle: 'Финансовая диагностика: рентабельность направлений и юнит-экономика',
+          docSubtitle: 'Раскладываем выручку, прямые расходы и долю общих затрат (кабинеты, маркетинг, админы) по каждому направлению.',
+          reportTitle: 'Образец отчёта: «Рентабельность направлений клиники (P&L по отделам)»',
+          reportColumns: ['Направление (тыс. ₽ / мес)', 'Выручка', 'Прямые расходы*', 'Доля общих затрат**', 'Итоговый результат'],
+          reportRows: [
+            {
+              metric: 'Терапия и профилактика',
+              prev: '1 850',
+              curr: '-740 (40%)',
+              delta: '-590',
+              result: '+520 (28,1%)',
+              isPositive: true,
+              isAnomaly: false
+            },
+            {
+              metric: 'Ортопедия / Аппаратная косметология',
+              prev: '2 100 (35%)',
+              curr: '-1 470 (70%)',
+              delta: '-770',
+              result: '−140 (−6,7%)',
+              isAnomaly: true,
+              tooltip: 'Красный флаг: лидер по обороту (35% всей выручки), но дорогая лаборатория/расходники + % врача + высокая цена первичного лида и аренда кресла уводят направление в минус 140 тыс. ₽/мес.'
+            },
+            {
+              metric: 'Хирургия и имплантология',
+              prev: '1 420',
+              curr: '-755 (53%)',
+              delta: '-410',
+              result: '+255 (18,0%)',
+              isPositive: true,
+              isAnomaly: false
+            },
+            {
+              metric: 'Диагностика (КТ / УЗИ / анализы)',
+              prev: '630',
+              curr: '-265 (42%)',
+              delta: '-345',
+              result: '+20 (3,2%)',
+              isAnomaly: true,
+              tooltip: 'Работает почти в ноль из-за недозагрузки оборудования (38% мощности) и лизингового платежа. Требует пересмотра маршрутизации пациентов.'
+            }
+          ],
+          reportFootnote: '*Прямые расходы: ФОТ врачей и ассистентов + материалы/лаборатория + эквайринг. **Общие затраты: аренда пропорционально кабинетам/креслам + маркетинг на первичный поток + администраторы.',
+          anomalySummary: 'Направление «Ортопедия / Аппаратная косметология» даёт 35% выручки клиники, но после вычета лаборатории, процента врача, аренды кабинета и стоимости привлечения лида приносит убыток −140 тыс. ₽/мес. Всю клинику фактически кормит Терапия.',
+          workSteps: [
+            {
+              title: 'Расшифровка выручки из МИС и прямых затрат в разрезе направлений',
+              duration: '4 раб. дня',
+              desc: 'Привязываем ФОТ врачей/ассистентов, счета зуботехнических лабораторий, расходники и эквайринг к конкретным отделам.'
+            },
+            {
+              title: 'Экономически обоснованное распределение общих затрат',
+              duration: '3–4 раб. дня',
+              desc: 'Разносим аренду по часам/площади кабинетов и кресел, рекламные бюджеты — по целевым лидам, ФОТ ресепшена — по загрузке.'
+            },
+            {
+              title: 'Матрица рентабельности направлений и сценарии пересборки прайса',
+              duration: '3–4 раб. дня',
+              desc: 'Выявляем убыточные услуги-«пожиратели» кресел и моделируем эффект от корректировки прайса и расписания.'
+            }
+          ],
+          inputsNeeded: [
+            'Выгрузка из МИС в разрезе направлений, категорий услуг и врачей',
+            'Правила расчёта ФОТ врачей и ассистентов по направлениям',
+            'Закупки и списания расходных материалов и услуг лабораторий',
+            'Данные по загрузке кабинетов/кресел и рекламным бюджетам по направлениям'
+          ],
+          decisionsUnlocked: [
+            'Пересмотреть прайс-лист убыточных и низкомаржинальных процедур',
+            'Остановить рекламу направлений с отрицательной юнит-экономикой',
+            'Перераспределить часы работы кресел и кабинетов в пользу направлений с высокой чистой маржой'
+          ]
+        },
+
+        pain_3: {
+          id: 'pain_3',
+          shortTitle: 'Растут расходы на персонал и материалы',
+          tag: 'Аудит ФОТ · Себестоимость и склад',
+          desc: 'Доля зарплат в выручке ползёт вверх, а счета от поставщиков расходников и лабораторий растут без объяснимой причины.',
+          baseDaysMin: 9,
+          baseDaysMax: 11,
+          basePrice: 105000,
+          docTitle: 'Финансовая диагностика: аудит ФОТ, мотивации врачей и расхода материалов',
+          docSubtitle: 'Проверяем долю ФОТ по каждой категории персонала, ищем перекосы в сетке мотивации и расхождения между закупкой и списанием.',
+          reportTitle: 'Образец отчёта: «Аудит ФОТ и себестоимости материалов»',
+          reportColumns: ['Статья затрат', 'Норма мед. модели', 'Факт клиники', 'Отклонение / Потери в мес.'],
+          reportRows: [
+            {
+              metric: 'ФОТ врачей (оклад + % от оборота)',
+              prev: '30–33%',
+              curr: '42,0%',
+              delta: '+540 тыс. ₽ переплаты',
+              isAnomaly: true,
+              tooltip: 'Красный флаг: процент врача начисляется от полной суммы чека БЕЗ вычета стоимости дорогостоящей лаборатории и имплантов — клиника платит % с чужой себестоимости.'
+            },
+            {
+              metric: 'ФОТ среднего медперсонала (ассистенты / медсёстры)',
+              prev: '7–9%',
+              curr: '8,4%',
+              delta: 'В норме',
+              isAnomaly: false
+            },
+            {
+              metric: 'ФОТ администраторов и управления',
+              prev: '10–12%',
+              curr: '14,8%',
+              delta: '+165 тыс. ₽',
+              isAnomaly: false
+            },
+            {
+              metric: 'Закупка vs нормативное списание материалов',
+              prev: 'Разрыв < 1,5%',
+              curr: 'Разрыв 8,0%',
+              delta: '−480 тыс. ₽ без списания',
+              isAnomaly: true,
+              tooltip: 'Несостыковка закупок и фактического списания по протоколам услуг — 8% выручки: перерасход на приёме, отсутствие контроля остатков или завышенные закупочные цены.'
+            },
+            {
+              metric: 'Закупочные цены по ТОП-20 позициям расходников',
+              prev: 'Рынок (индекс 100)',
+              curr: 'Индекс 114',
+              delta: '+14% к рынку',
+              isAnomaly: false
+            }
+          ],
+          anomalySummary: 'ФОТ врачей вырос до 42% при норме модели 30–33% из-за невыгодной сетки мотивации на дорогих материалах; дополнительно выявлена несостыковка закупки и списания расходников в размере 8% выручки.',
+          workSteps: [
+            {
+              title: 'Аудит структуры ФОТ и проверка формул мотивации врачей',
+              duration: '3–4 раб. дня',
+              desc: 'Сравниваем долю ФОТ по категориям с бенчмарками частных клиник, проверяем расчёт процентов по каждому врачу и услуге.'
+            },
+            {
+              title: 'Сверка закупок материалов с фактическим оказанием услуг в МИС',
+              duration: '3–4 раб. дня',
+              desc: 'Сопоставляем накладные поставщиков с нормативами списания по протоколам, выявляем перерасход, списания «в воздух» и завышенные цены.'
+            },
+            {
+              title: 'Модель корректировки мотивации и регламент контроля закупок',
+              duration: '3 раб. дня',
+              desc: 'Готовим безопасный план перехода на расчёт % после вычета лаборатории/расходников без потери ключевых врачей.'
+            }
+          ],
+          inputsNeeded: [
+            'Ведомости начисления зарплат и действующие схемы мотивации (оклад / % / премии)',
+            'Выгрузка выручки и оказанных услуг по каждому врачу из МИС',
+            'Накладные поставщиков, счета лабораторий и акты списаний материалов за 3–6 мес.',
+            'Прайс-лист и технологические карты/нормативы списания (если ведутся)'
+          ],
+          decisionsUnlocked: [
+            'Скорректировать мотивацию: считать % врача после вычета стоимости лаборатории и дорогих материалов',
+            'Устранить перерасход или неконтролируемые потери на складе клиники',
+            'Пересмотреть условия и закупочные цены с текущими поставщиками'
+          ]
+        }
+      },
+
+      // ВТОРОЙ ЦЕЛЕВОЙ ЭКРАН: ФИНАНСОВОЕ СОПРОВОЖДЕНИЕ (переход из теста про платежи)
+      supportScreen: {
+        docTitle: 'Финансовое сопровождение клиники: порядок в платежах и защита от кассовых разрывов',
+        docSubtitle: 'Выстраиваем предсказуемый платёжный контур: вы видите кассу на 30–60 дней вперёд и согласовываете платежи за 10 минут в неделю.',
+        basePrice: 85000,
+        blocks: [
+          {
+            id: 'payments',
+            required: true,
+            defaultChecked: true,
+            title: 'Платёжный блок (Предвыбран по итогам теста)',
+            priceAdd: 0,
+            desc: 'Платёжный календарь на 30–60 дней, регламент согласования заявок на оплату, защита авансов пациентов, ежедневный контроль кассовых разрывов.'
+          },
+          {
+            id: 'reporting',
+            required: false,
+            defaultChecked: true,
+            title: 'Ежемесячный управленческий учёт (ДДС + ОПиУ)',
+            priceAdd: 35000,
+            desc: 'Закрытие месяца до 10-го числа: чистая прибыль клиники, рентабельность направлений и комментарий финдиректора.'
+          },
+          {
+            id: 'budgeting',
+            required: false,
+            defaultChecked: false,
+            title: 'Бюджетирование и контроль лимитов закупок/ФОТ',
+            priceAdd: 25000,
+            desc: 'План-факт контроль бюджета по филиалам, лимиты на расходники и маркетинг, расчёт безопасных дивидендов.'
+          }
+        ],
+        reportTitle: 'Образец инструмента: «Платёжный календарь клиники (прогноз разрывов)»',
+        reportColumns: ['Неделя / Событие', 'Остаток на начало', 'Приход / Расход', 'Прогноз остатка / Риск'],
+        reportRows: [
+          {
+            metric: 'Неделя 1 · Текущие поступления + оплата лабораторий',
+            prev: '1 420',
+            curr: '+1 180 / −940',
+            delta: '1 660 (Безопасно)',
+            isAnomaly: false
+          },
+          {
+            metric: 'Неделя 2 · Аренда филиалов + налоги + аванс персонала',
+            prev: '1 660',
+            curr: '+1 050 / −2 490',
+            delta: '+220 (Ниже резерва)',
+            isAnomaly: true,
+            tooltip: 'Предупреждение за 14 дней: остаток падает ниже неснижаемого резерва авансов пациентов (600 тыс. ₽).'
+          },
+          {
+            metric: 'Неделя 3 · Зарплата врачей + лизинг томографа',
+            prev: '220',
+            curr: '+1 120 / −1 680',
+            delta: '−340 (КАССОВЫЙ РАЗРЫВ)',
+            isAnomaly: true,
+            tooltip: 'Без платёжного календаря клиника узнала бы о нехватке 340 тыс. ₽ в день выплаты зарплаты. Регламент позволяет заранее перенести закупку материалов на Неделю 4 и закрыть разрыв без кредита.'
+          },
+          {
+            metric: 'Неделя 4 · После переноса несрочных оплат по регламенту',
+            prev: '310',
+            curr: '+1 290 / −820',
+            delta: '+780 (Разрыв устранён)',
+            isBold: true,
+            isAnomaly: false
+          }
+        ],
+        anomalySummary: 'Платёжный календарь заранее (за 2–3 недели) подсвечивает кассовый разрыв −340 тыс. ₽ в неделю выплаты зарплат и лизинга. Регламент заявок позволяет сдвинуть несрочные закупки и пройти месяц без кредитов и просрочек.',
+        inputsNeeded: [
+          'Доступ на чтение (только просмотр) к выпискам расчётных счетов и кассы',
+          'График обязательных платежей: аренда, лизинг, налоги, даты аванса и зарплаты',
+          'Реестр текущих долгов поставщикам и зуботехническим лабораториям'
+        ],
+        decisionsUnlocked: [
+          'Управлять платежами через единый день согласования вместо хаотичных переводов в мессенджерах',
+          'Видеть кассовый разрыв за 2–4 недели до его наступления и заранее сдвигать несрочные оплаты',
+          'Отделить свободные деньги собственника от обязательств и авансов пациентов'
+        ],
+        artifacts: [
+          {
+            icon: 'report',
+            title: 'Живой платёжный календарь',
+            desc: 'Еженедельное обновление прогноза денег по всем счетам с подсветкой рисков кассовых разрывов.'
+          },
+          {
+            icon: 'list',
+            title: 'Регламент согласования заявок',
+            desc: 'Понятное правило для управляющего и главбуха: кто, когда и по каким лимитам подаёт счета в оплату.'
+          },
+          {
+            icon: 'meeting',
+            title: 'Еженедельный 20-мин финсовет',
+            desc: 'Короткий статус-разбор с собственником: утверждаем реестр платежей и контролируем резервы.'
+          }
+        ]
+      }
+    };
+
+    /**
+     * =========================================================================
+     * СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
+     * =========================================================================
+     */
+    const state = {
+      route: 'diagnostics', // 'diagnostics' | 'support'
+      fromQuiz: false,
+      quizContextKey: null, // 'pain_1' | 'pain_2' | 'pain_3' | 'support_payments'
+      sharedMode: false,
+      sharedProposalId: null,
+      clientName: null,
+
+      // Параметры диагностики
+      pain: 'pain_1',
+      branches: '1',
+      entities: '1',
+      staff: 'up_to_20',
+      profile: 'mono',
+      reports: ['rep_mis', 'rep_dds'], // Дефолт — есть базовые данные, пользователь меняет под себя
+
+      // Параметры сопровождения
+      supportBlocks: ['payments', 'reporting'],
+
+      // Журнал событий аналитики
+      events: [],
+      stageZeroEverLogged: false,
+    };
+
+    /**
+     * =========================================================================
+     * УТИЛИТЫ: АНАЛИТИКА, ТОСТЫ, КОПИРОВАНИЕ, ФОРМАТИРОВАНИЕ
+     * =========================================================================
+     */
+    function formatRub(num) {
+      return new Intl.NumberFormat('ru-RU').format(Math.round(num / 1000) * 1000) + ' ₽';
+    }
+
+    function formatRubRange(minNum, maxNum, suffix = '') {
+      const minFormatted = new Intl.NumberFormat('ru-RU').format(Math.round(minNum / 1000) * 1000);
+      const maxFormatted = new Intl.NumberFormat('ru-RU').format(Math.round(maxNum / 1000) * 1000);
+      return `${minFormatted} – ${maxFormatted} ₽${suffix}`;
+    }
+
+    function getSelectedScaleObjects() {
+      return {
+        branchObj: APP_CONFIG.scale.branches.find(b => b.id === state.branches) || APP_CONFIG.scale.branches[0],
+        entityObj: APP_CONFIG.scale.entities.find(e => e.id === state.entities) || APP_CONFIG.scale.entities[0],
+        staffObj: APP_CONFIG.scale.staff.find(s => s.id === state.staff) || APP_CONFIG.scale.staff[0],
+        profileObj: APP_CONFIG.scale.profile.find(p => p.id === state.profile) || APP_CONFIG.scale.profile[0],
+      };
+    }
+
+    /**
+     * Единая прозрачная формула предварительного расчёта стоимости и сроков
+     * (используется в шапке КП, в блоке детализации, на мобильной плашке и в CRM)
+     */
+    function calculateCostEstimate() {
+      const { branchObj, entityObj, staffObj, profileObj } = getSelectedScaleObjects();
+
+      if (state.route === 'diagnostics') {
+        const scenario = APP_CONFIG.diagnosticsScenarios[state.pain];
+        const needsStageZero = computeNeedsStageZero();
+
+        const base = scenario.basePrice;
+        const branchesAdd = Math.round((base * (branchObj.priceMult - 1)) / 1000) * 1000;
+        const entitiesAdd = Math.round((base * (entityObj.priceMult - 1)) / 1000) * 1000;
+        const staffAdd = staffObj.extraPrice;
+        const profileAdd = profileObj.extraPrice;
+        const stageZeroAdd = needsStageZero ? APP_CONFIG.stageZero.extraPrice : 0;
+
+        const minTotal = base + branchesAdd + entitiesAdd + staffAdd + profileAdd + stageZeroAdd;
+        const maxTotal = Math.ceil((minTotal * 1.15) / 5000) * 5000;
+
+        const daysMin = scenario.baseDaysMin + branchObj.extraDays + entityObj.extraDays + staffObj.extraDays + profileObj.extraDays + (needsStageZero ? APP_CONFIG.stageZero.extraDaysMin : 0);
+        const daysMax = scenario.baseDaysMax + branchObj.extraDays + entityObj.extraDays + staffObj.extraDays + profileObj.extraDays + (needsStageZero ? APP_CONFIG.stageZero.extraDaysMax : 0);
+
+        const rows = [
+          { label: `Базовая диагностика: «${scenario.shortTitle}»`, detail: '1 филиал, 1 юрлицо, базовый объём', amount: base, isBase: true },
+          { label: `Филиалы: ${branchObj.label}`, detail: branchObj.multiFlag ? `Коэффициент ×${branchObj.priceMult.toFixed(2)} (срез по отделениям)` : 'Включено в базу', amount: branchesAdd },
+          { label: `Юридические лица: ${entityObj.label}`, detail: entityObj.multiFlag ? `Коэффициент ×${entityObj.priceMult.toFixed(2)} (консолидация группы)` : 'Включено в базу', amount: entitiesAdd },
+          { label: `Численность персонала: ${staffObj.label}`, detail: staffObj.note, amount: staffAdd },
+          { label: `Многопрофильность: ${profileObj.label} (${profileObj.sub})`, detail: profileObj.note, amount: profileAdd },
+        ];
+        if (needsStageZero) {
+          rows.push({
+            label: 'Этап 0: Сборка и сверка базы (МИС ↔ Банк ↔ Склад)',
+            detail: 'Добавлен автоматически из-за неполного набора отчётов',
+            amount: stageZeroAdd,
+            isHighlight: true,
+          });
+        }
+
+        return { minTotal, maxTotal, daysMin, daysMax, rows, suffix: '', periodBadge: 'Разовый проект', needsStageZero };
+      } else {
+        const sup = APP_CONFIG.supportScreen;
+        const activeBlocks = sup.blocks.filter(b => state.supportBlocks.includes(b.id));
+        const blocksAdd = activeBlocks.reduce((sum, b) => sum + b.priceAdd, 0);
+        const base = sup.basePrice + blocksAdd;
+        const branchesAdd = branchObj.supportExtra;
+        const entitiesAdd = entityObj.supportExtra;
+        const staffAdd = staffObj.supportExtra;
+        const profileAdd = profileObj.supportExtra;
+
+        const minTotal = base + branchesAdd + entitiesAdd + staffAdd + profileAdd;
+        const maxTotal = Math.ceil((minTotal * 1.15) / 5000) * 5000;
+
+        const rows = [
+          { label: `Базовый тариф сопровождения (${activeBlocks.length} ${activeBlocks.length === 1 ? 'модуль' : 'модуля'})`, detail: activeBlocks.map(b => b.title.split(' (')[0]).join(' + '), amount: base, isBase: true },
+          { label: `Филиалы: ${branchObj.label}`, detail: branchObj.multiFlag ? 'Раздельные лимиты и контроль касс по филиалам' : 'Включено в базу', amount: branchesAdd },
+          { label: `Юридические лица: ${entityObj.label}`, detail: entityObj.multiFlag ? 'Консолидированный платёжный календарь по группе' : 'Включено в базу', amount: entitiesAdd },
+          { label: `Численность персонала: ${staffObj.label}`, detail: staffObj.note, amount: staffAdd },
+          { label: `Многопрофильность: ${profileObj.label} (${profileObj.sub})`, detail: profileObj.note, amount: profileAdd },
+        ];
+
+        return { minTotal, maxTotal, daysMin: 5, daysMax: 7, rows, suffix: '/мес', periodBadge: 'Ежемесячное сопровождение', needsStageZero: false };
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function copyTextFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ссылка на КП скопирована — можно переслать партнёру');
+      } catch (err) {
+        showToast('Выделите и скопируйте ссылку вручную');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function trackEvent(eventName, payload = {}) {
+      const entry = {
+        time: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
+        event: eventName,
+        payload,
+      };
+      state.events.unshift(entry);
+      renderAnalyticsDrawer();
+    }
+
+    function computeNeedsStageZero() {
+      if (state.route !== 'diagnostics') return false;
+      const r = state.reports;
+      if (r.length === 0 || r.includes('rep_none')) return true;
+      if ((state.pain === 'pain_1' || state.pain === 'pain_2') && !(r.includes('rep_mis') && r.includes('rep_dds'))) {
+        return true;
+      }
+      if (state.pain === 'pain_3' && !r.includes('rep_stock')) {
+        return true;
+      }
+      return false;
+    }
+
+    function buildCrmPayload() {
+      const needStageZero = computeNeedsStageZero();
+      const estimate = calculateCostEstimate();
+      return {
+        source_from: state.fromQuiz ? 'quiz' : 'direct',
+        target_route: state.route,
+        quiz_result_context: state.quizContextKey || 'none',
+        selected_pain: state.route === 'diagnostics' ? state.pain : 'support_payments',
+        support_blocks: state.route === 'support' ? state.supportBlocks : [],
+        branches_count: state.branches,
+        legal_entities_count: state.entities,
+        staff_count: state.staff,
+        clinic_profile: state.profile,
+        existing_reports: state.route === 'diagnostics' ? state.reports : [],
+        need_reconciliation: needStageZero,
+        estimated_price_min: estimate.minTotal,
+        estimated_price_max: estimate.maxTotal,
+        proposal_url: buildShareUrl(state.sharedProposalId || 'preview'),
+      };
+    }
+
+    function buildShareUrl(proposalId) {
+      const params = new URLSearchParams();
+      params.set('kp', proposalId);
+      params.set('route', state.route);
+      if (state.route === 'diagnostics') {
+        params.set('pain', state.pain);
+        params.set('reports', state.reports.join(','));
+      } else {
+        params.set('blocks', state.supportBlocks.join(','));
+      }
+      params.set('branches', state.branches);
+      params.set('entities', state.entities);
+      params.set('staff', state.staff);
+      params.set('profile', state.profile);
+      if (state.clientName) params.set('client', state.clientName);
+      const base = (window.location.origin && window.location.origin !== 'null')
+        ? window.location.origin + window.location.pathname
+        : 'https://medfin.ru/kp/diagnostika';
+      return `${base}?${params.toString()}`;
+    }
+
+    function safeUpdateUrlQuery(queryString) {
+      try {
+        const cleanPath = window.location.pathname || '/';
+        window.history.replaceState({}, '', cleanPath + queryString);
+      } catch (e) {
+        // В iframe-превью history.replaceState может быть ограничен — пропускаем безопасно
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ИНИЦИАЛИЗАЦИЯ ИЗ URL (GET-ПАРАМЕТРЫ ТЕСТА ИЛИ ПАРТНЁРСКОЙ ССЫЛКИ)
+     * =========================================================================
+     */
+    function applyQueryString(queryString, isInitialLoad = false) {
+      const params = new URLSearchParams(queryString);
+      const kpId = params.get('kp');
+      const from = params.get('from');
+      const route = params.get('route');
+      const painParam = params.get('pain');
+      const blockParam = params.get('block');
+
+      // Сброс контекста
+      state.sharedMode = false;
+      state.sharedProposalId = null;
+      state.fromQuiz = from === 'quiz';
+      state.quizContextKey = null;
+
+      // Режим открытой партнёрской ссылки (?kp=...)
+      if (kpId) {
+        state.sharedMode = true;
+        state.sharedProposalId = kpId;
+        state.route = route === 'support' ? 'support' : 'diagnostics';
+        if (painParam && APP_CONFIG.diagnosticsScenarios[painParam]) {
+          state.pain = painParam;
+        }
+        if (params.get('branches')) state.branches = params.get('branches');
+        if (params.get('entities')) state.entities = params.get('entities');
+        if (params.get('staff')) state.staff = params.get('staff');
+        if (params.get('profile')) state.profile = params.get('profile');
+        if (params.has('reports')) {
+          const reps = params.get('reports');
+          state.reports = reps ? reps.split(',').filter(Boolean) : [];
+        }
+        if (params.has('blocks')) {
+          const blks = params.get('blocks');
+          state.supportBlocks = blks ? blks.split(',').filter(Boolean) : ['payments'];
+          if (!state.supportBlocks.includes('payments')) state.supportBlocks.unshift('payments');
+        }
+        state.clientName = params.get('client') || null;
+        trackEvent('shared_kp_opened', { proposal_id: kpId, route: state.route });
+      } else if (route === 'support') {
+        state.route = 'support';
+        if (blockParam === 'payments' && !state.supportBlocks.includes('payments')) {
+          state.supportBlocks.unshift('payments');
+        }
+        if (state.fromQuiz) {
+          state.quizContextKey = 'support_payments';
+          trackEvent('quiz_redirect_landed', { route: 'support', block: blockParam || 'payments' });
+        }
+      } else {
+        state.route = 'diagnostics';
+        if (painParam) {
+          const mapped = APP_CONFIG.painParamMap[painParam] || (APP_CONFIG.diagnosticsScenarios[painParam] ? painParam : 'pain_1');
+          state.pain = mapped;
+        } else if (!isInitialLoad) {
+          state.pain = 'pain_1';
+        }
+        if (state.fromQuiz) {
+          state.quizContextKey = state.pain;
+          trackEvent('quiz_redirect_landed', { route: 'diagnostics', pain: state.pain });
+        }
+      }
+
+      renderAll();
+    }
+
+    /**
+     * =========================================================================
+     * РЕНДЕРИНГ ЭЛЕМЕНТОВ УПРАВЛЕНИЯ (БЛОК А)
+     * =========================================================================
+     */
+    function renderDemoRouteButtons() {
+      const container = document.getElementById('demo-route-buttons');
+      container.innerHTML = '';
+      APP_CONFIG.demoRoutes.forEach(item => {
+        const isActive =
+          (item.id === 'direct' && !state.fromQuiz && !state.sharedMode && state.route === 'diagnostics') ||
+          (item.id === 'quiz_profit' && state.fromQuiz && state.quizContextKey === 'pain_1') ||
+          (item.id === 'quiz_dir' && state.fromQuiz && state.quizContextKey === 'pain_2') ||
+          (item.id === 'quiz_costs' && state.fromQuiz && state.quizContextKey === 'pain_3') ||
+          (item.id === 'quiz_pay' && state.fromQuiz && state.quizContextKey === 'support_payments');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = item.label;
+        btn.className = isActive
+          ? 'px-2.5 py-1 rounded-lg bg-teal-500 text-slate-950 font-bold transition'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition';
+        btn.addEventListener('click', () => {
+          safeUpdateUrlQuery(item.query);
+          applyQueryString(item.query);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderPainOptions() {
+      const container = document.getElementById('pain-options-container');
+      container.innerHTML = '';
+
+      Object.values(APP_CONFIG.diagnosticsScenarios).forEach(sc => {
+        const active = state.pain === sc.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3.5 rounded-2xl border-2 transition-all ${
+          active
+            ? 'border-teal-600 bg-teal-50/70 shadow-sm'
+            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+              active ? 'border-teal-600' : 'border-slate-300'
+            }">
+              ${active ? '<span class="w-2 h-2 rounded-full bg-teal-600"></span>' : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${sc.shortTitle}</div>
+              <div class="text-[11px] font-semibold text-teal-700 mt-0.5">${sc.tag}</div>
+              <div class="text-xs text-slate-500 mt-1 leading-snug">${sc.desc}</div>
+            </div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          state.pain = sc.id;
+          trackEvent('pain_selected', { pain: sc.id });
+          renderAll();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderScaleSelectors(branchContainerId, entityContainerId, staffContainerId, profileContainerId) {
+      const bWrap = document.getElementById(branchContainerId);
+      const eWrap = document.getElementById(entityContainerId);
+      const sWrap = document.getElementById(staffContainerId);
+      const pWrap = document.getElementById(profileContainerId);
+      bWrap.innerHTML = '';
+      eWrap.innerHTML = '';
+      sWrap.innerHTML = '';
+      pWrap.innerHTML = '';
+
+      APP_CONFIG.scale.branches.forEach(opt => {
+        const active = state.branches === opt.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt.label;
+        btn.className = `px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }`;
+        btn.addEventListener('click', () => {
+          state.branches = opt.id;
+          trackEvent('scale_changed', { field: 'branches', value: opt.id });
+          renderAll();
+        });
+        bWrap.appendChild(btn);
+      });
+
+      APP_CONFIG.scale.entities.forEach(opt => {
+        const active = state.entities === opt.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt.label;
+        btn.className = `px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }`;
+        btn.addEventListener('click', () => {
+          state.entities = opt.id;
+          trackEvent('scale_changed', { field: 'entities', value: opt.id });
+          renderAll();
+        });
+        eWrap.appendChild(btn);
+      });
+
+      APP_CONFIG.scale.staff.forEach(opt => {
+        const active = state.staff === opt.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt.label;
+        btn.className = `px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }`;
+        btn.addEventListener('click', () => {
+          state.staff = opt.id;
+          trackEvent('scale_changed', { field: 'staff', value: opt.id });
+          renderAll();
+        });
+        sWrap.appendChild(btn);
+      });
+
+      APP_CONFIG.scale.profile.forEach(opt => {
+        const active = state.profile === opt.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-2.5 py-2 rounded-xl text-left sm:text-center lg:text-left xl:text-center border transition-all ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }`;
+        btn.innerHTML = `
+          <div class="text-xs font-semibold leading-tight">${opt.label}</div>
+          <div class="text-[10px] mt-0.5 ${active ? 'text-teal-300' : 'text-slate-400'}">${opt.sub}</div>
+        `;
+        btn.addEventListener('click', () => {
+          state.profile = opt.id;
+          trackEvent('scale_changed', { field: 'profile', value: opt.id });
+          renderAll();
+        });
+        pWrap.appendChild(btn);
+      });
+    }
+
+    function renderReportCheckboxes() {
+      const container = document.getElementById('reports-options-container');
+      container.innerHTML = '';
+
+      APP_CONFIG.reports.forEach(rep => {
+        const checked = state.reports.includes(rep.id);
+        const label = document.createElement('label');
+        label.className = `flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+          checked
+            ? (rep.exclusive ? 'border-amber-400 bg-amber-50/70' : 'border-teal-500/60 bg-teal-50/40')
+            : 'border-slate-200 bg-white hover:bg-slate-50'
+        }`;
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-800 leading-snug">${rep.label}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${rep.hint}</div>
+          </div>
+        `;
+        const checkbox = label.querySelector('input');
+        checkbox.addEventListener('change', () => {
+          if (rep.exclusive) {
+            state.reports = checkbox.checked ? ['rep_none'] : [];
+          } else {
+            // Снимаем взаимоисключающий rep_none при выборе реальных отчётов
+            state.reports = state.reports.filter(id => id !== 'rep_none');
+            if (checkbox.checked) {
+              if (!state.reports.includes(rep.id)) state.reports.push(rep.id);
+            } else {
+              state.reports = state.reports.filter(id => id !== rep.id);
+            }
+          }
+          trackEvent('reports_checked', { reports: [...state.reports] });
+          renderAll();
+        });
+        container.appendChild(label);
+      });
+    }
+
+    function renderSupportBlocks() {
+      const container = document.getElementById('support-blocks-container');
+      container.innerHTML = '';
+
+      APP_CONFIG.supportScreen.blocks.forEach(blk => {
+        const checked = state.supportBlocks.includes(blk.id);
+        const label = document.createElement('label');
+        label.className = `flex items-start gap-3 p-3.5 rounded-2xl border-2 transition-all ${
+          blk.required ? 'cursor-default border-teal-600 bg-teal-50/60' :
+          checked ? 'cursor-pointer border-teal-500/70 bg-teal-50/30' :
+          'cursor-pointer border-slate-200 bg-white hover:bg-slate-50'
+        }`;
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} ${blk.required ? 'disabled' : ''}
+            class="mt-0.5 w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-slate-900">${blk.title}</span>
+              ${blk.priceAdd > 0 ? `<span class="text-[11px] font-semibold text-teal-700 shrink-0">+${formatRub(blk.priceAdd)}/мес</span>` : '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-teal-600 text-white shrink-0">В базе</span>'}
+            </div>
+            <p class="text-xs text-slate-600 mt-1 leading-snug">${blk.desc}</p>
+          </div>
+        `;
+        if (!blk.required) {
+          const input = label.querySelector('input');
+          input.addEventListener('change', () => {
+            if (input.checked) {
+              if (!state.supportBlocks.includes(blk.id)) state.supportBlocks.push(blk.id);
+            } else {
+              state.supportBlocks = state.supportBlocks.filter(id => id !== blk.id);
+            }
+            trackEvent('support_blocks_changed', { blocks: [...state.supportBlocks] });
+            renderAll();
+          });
+        }
+        container.appendChild(label);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * РЕНДЕРИНГ ОБРАЗЦА ОТЧЁТА (DESKTOP ТАБЛИЦА + MOBILE КАРТОЧКИ + ТУЛТИПЫ)
+     * =========================================================================
+     */
+    function buildDesktopTableHTML(columns, rows, footnote) {
+      const colCount = columns.length;
+      const headersHTML = columns.map((col, idx) => `
+        <th class="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 ${idx === 0 ? 'text-left' : 'text-right'}">
+          ${col}
+        </th>
+      `).join('');
+
+      const rowsHTML = rows.map((row, rowIdx) => {
+        const bgClass = row.isAnomaly
+          ? 'bg-rose-50/60 hover:bg-rose-50'
+          : row.isBold
+            ? 'bg-slate-50/90'
+            : 'bg-white hover:bg-slate-50/60';
+
+        // В сценарии pain_2 5 колонок, в остальных 4
+        const cells = colCount === 5
+          ? [row.metric, row.prev, row.curr, row.delta, row.result]
+          : [row.metric, row.prev, row.curr, row.delta];
+
+        const cellsHTML = cells.map((val, cIdx) => {
+          const isLast = cIdx === cells.length - 1;
+          if (cIdx === 0) {
+            return `<td class="px-4 py-3 text-xs sm:text-[13px] ${row.isBold ? 'font-bold text-slate-900' : 'font-medium text-slate-700'}">${val}</td>`;
+          }
+          if (isLast && row.isAnomaly) {
+            return `
+              <td class="px-4 py-3 text-right">
+                <button type="button" data-anomaly-idx="${rowIdx}"
+                  class="anomaly-trigger inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold tabular-nums transition cursor-pointer">
+                  <span>${val}</span>
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </button>
+              </td>
+            `;
+          }
+          const colorClass = (isLast && row.isPositive) ? 'text-emerald-700 font-bold' : (row.isBold ? 'text-slate-900 font-bold' : 'text-slate-600');
+          return `<td class="px-4 py-3 text-right text-xs sm:text-[13px] tabular-nums ${colorClass}">${val}</td>`;
+        }).join('');
+
+        const tooltipRow = row.isAnomaly && row.tooltip ? `
+          <tr id="tooltip-row-${rowIdx}" class="hidden bg-rose-100/50 border-t border-rose-200/70">
+            <td colspan="${colCount}" class="px-4 py-2.5 text-xs text-rose-900">
+              <span class="font-bold">Комментарий медицинского CFO:</span> ${row.tooltip}
+            </td>
+          </tr>
+        ` : '';
+
+        return `<tr class="border-t border-slate-100 transition ${bgClass}">${cellsHTML}</tr>${tooltipRow}`;
+      }).join('');
+
+      return `
+        <table class="w-full border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>${headersHTML}</tr>
+          </thead>
+          <tbody>${rowsHTML}</tbody>
+        </table>
+        ${footnote ? `<div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 leading-relaxed">${footnote}</div>` : ''}
+      `;
+    }
+
+    function bindAnomalyTriggers(containerEl, rows) {
+      containerEl.querySelectorAll('.anomaly-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = btn.getAttribute('data-anomaly-idx');
+          const tooltipRow = containerEl.querySelector(`#tooltip-row-${idx}`);
+          if (tooltipRow) {
+            tooltipRow.classList.toggle('hidden');
+          }
+          trackEvent('sample_report_interacted', {
+            scenario: state.route === 'diagnostics' ? state.pain : 'support_payments',
+            row_metric: rows[idx]?.metric
+          });
+        });
+      });
+    }
+
+    function renderSampleReport(reportConfig) {
+      document.getElementById('sample-report-title').textContent = reportConfig.reportTitle;
+      document.getElementById('sample-report-anomaly-text').textContent = reportConfig.anomalySummary;
+
+      // Desktop table
+      const desktopEl = document.getElementById('sample-report-desktop');
+      desktopEl.innerHTML = buildDesktopTableHTML(reportConfig.reportColumns, reportConfig.reportRows, reportConfig.reportFootnote);
+      bindAnomalyTriggers(desktopEl, reportConfig.reportRows);
+
+      // Mobile cards
+      const mobileEl = document.getElementById('sample-report-mobile');
+      mobileEl.innerHTML = reportConfig.reportRows.map((row, idx) => {
+        const lastVal = reportConfig.reportColumns.length === 5 ? row.result : row.delta;
+        const midLabel = reportConfig.reportColumns[2];
+        return `
+          <div class="rounded-2xl border p-3.5 ${row.isAnomaly ? 'border-rose-300 bg-rose-50/70' : 'border-slate-200 bg-white'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs font-bold text-slate-900 leading-snug">${row.metric}</div>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold tabular-nums shrink-0 ${
+                row.isAnomaly ? 'bg-rose-200/80 text-rose-900' :
+                row.isPositive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
+              }">${lastVal}</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+              <span>${reportConfig.reportColumns[1]}: <strong class="text-slate-700">${row.prev}</strong></span>
+              <span>${midLabel}: <strong class="text-slate-700">${row.curr}</strong></span>
+            </div>
+            ${row.isAnomaly && row.tooltip ? `
+              <div class="mt-2 pt-2 border-t border-rose-200/80 text-[11px] text-rose-900 leading-snug">
+                <strong class="text-rose-800">Флаг CFO:</strong> ${row.tooltip}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Подготовка полноэкранной модалки отчёта
+      document.getElementById('modal-report-title').textContent = reportConfig.reportTitle;
+      const modalWrap = document.getElementById('modal-report-table-wrap');
+      modalWrap.innerHTML = buildDesktopTableHTML(reportConfig.reportColumns, reportConfig.reportRows, reportConfig.reportFootnote);
+      // В модалке сразу раскрываем пояснения аномалий для удобства чтения
+      modalWrap.querySelectorAll('[id^="tooltip-row-"]').forEach(tr => tr.classList.remove('hidden'));
+      bindAnomalyTriggers(modalWrap, reportConfig.reportRows);
+      document.getElementById('modal-report-anomaly').innerHTML = `<strong>Вывод медицинского финдиректора:</strong> ${reportConfig.anomalySummary}`;
+    }
+
+    /**
+     * =========================================================================
+     * РЕНДЕРИНГ БЛОКА Б (ДИНАМИЧЕСКИЙ ДОКУМЕНТ КП)
+     * =========================================================================
+     */
+    function renderCostBreakdown(estimate) {
+      document.getElementById('cost-period-badge').textContent = estimate.periodBadge;
+      document.getElementById('cost-breakdown-total').textContent = formatRubRange(estimate.minTotal, estimate.maxTotal, estimate.suffix);
+
+      const rowsEl = document.getElementById('cost-breakdown-rows');
+      rowsEl.innerHTML = estimate.rows.map(row => {
+        const amountText = row.isBase
+          ? formatRub(row.amount) + estimate.suffix
+          : row.amount > 0
+            ? `+${formatRub(row.amount)}${estimate.suffix}`
+            : '0 ₽ (в базе)';
+
+        const amountClass = row.isHighlight
+          ? 'text-amber-800 font-bold'
+          : row.isBase
+            ? 'text-slate-900 font-bold'
+            : row.amount > 0
+              ? 'text-teal-700 font-bold'
+              : 'text-slate-400 font-medium';
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-3 ${row.isHighlight ? 'bg-amber-50/70 -mx-4 sm:-mx-5 px-4 sm:px-5' : ''}">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-semibold ${row.isHighlight ? 'text-amber-950' : 'text-slate-800'} leading-snug">
+                ${row.label}
+              </div>
+              <div class="text-[11px] ${row.isHighlight ? 'text-amber-800' : 'text-slate-500'} mt-0.5 leading-snug">
+                ${row.detail}
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm tabular-nums shrink-0 ${amountClass}">
+              ${amountText}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProposalDocument() {
+      const { branchObj, entityObj, staffObj, profileObj } = getSelectedScaleObjects();
+
+      // Обновляем бейдж сложности со всеми 4 параметрами
+      const complexityLabel = `${branchObj.label} · ${entityObj.label} · ${staffObj.shortLabel} · ${profileObj.label}`;
+      document.getElementById('doc-badge-complexity').textContent = complexityLabel;
+
+      const sharedBadge = document.getElementById('doc-badge-shared');
+      if (state.sharedMode) {
+        sharedBadge.classList.remove('hidden');
+        sharedBadge.textContent = state.clientName ? `КП для: ${state.clientName}` : 'Персональная версия КП';
+      } else {
+        sharedBadge.classList.add('hidden');
+      }
+
+      if (state.route === 'diagnostics') {
+        renderDiagnosticsProposal(branchObj, entityObj, profileObj);
+      } else {
+        renderSupportProposal(branchObj, entityObj);
+      }
+    }
+
+    function renderDiagnosticsProposal(branchObj, entityObj, profileObj) {
+      const scenario = APP_CONFIG.diagnosticsScenarios[state.pain];
+      const estimate = calculateCostEstimate();
+      const needsStageZero = estimate.needsStageZero;
+
+      // Логируем срабатывание Этапа 0
+      if (needsStageZero && !state.stageZeroEverLogged) {
+        state.stageZeroEverLogged = true;
+        trackEvent('stage_zero_triggered', { pain: state.pain, reports: [...state.reports] });
+      } else if (!needsStageZero) {
+        state.stageZeroEverLogged = false;
+      }
+
+      const { daysMin, daysMax, minTotal, maxTotal } = estimate;
+
+      document.getElementById('doc-badge-type').textContent = 'Разовая диагностика';
+      document.getElementById('doc-title').textContent = scenario.docTitle;
+      document.getElementById('doc-subtitle').textContent = scenario.docSubtitle;
+      document.getElementById('doc-duration').textContent = `${daysMin}–${daysMax} раб. дней`;
+      document.getElementById('doc-price-range').textContent = formatRubRange(minTotal, maxTotal);
+      document.getElementById('doc-duration-note').textContent = needsStageZero
+        ? 'Включая буфер +5–7 дней на Этап 0 (сборку базы)'
+        : 'База готова — приступаем к анализу без сверки';
+
+      // СЕКЦИЯ 1: Статус готовности данных / Этап 0
+      const stageZeroEl = document.getElementById('doc-stage-zero-container');
+      if (needsStageZero) {
+        const missingReason = APP_CONFIG.stageZero.warningByPain[state.pain];
+        stageZeroEl.innerHTML = `
+          <div class="rounded-2xl bg-amber-50 border border-amber-300/80 p-4 sm:p-5 flex items-start gap-3.5 transition-all">
+            <div class="w-9 h-9 rounded-xl bg-amber-200/70 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="space-y-1.5 text-xs sm:text-sm text-amber-950 leading-relaxed">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-amber-900">Честное предупреждение: добавлен Этап 0 (сборка базы)</span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[10px] font-bold uppercase">+5–7 раб. дней</span>
+              </div>
+              <p>
+                На текущем наборе отчётов невозможно достоверно посчитать <strong>${missingReason}</strong>. Чтобы не строить выводы на догадках и не принять авансы пациентов за прибыль, мы включили в программу подготовительный этап сверки <strong>МИС ↔ Банк/Касса ↔ Склад</strong>.
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        stageZeroEl.innerHTML = `
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 px-4 py-3 flex items-center gap-3">
+            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div class="text-xs text-emerald-950">
+              <span class="font-bold">Данных достаточно для старта:</span> предварительный «Этап 0» не требуется — переходим сразу к диагностике показателей.
+            </div>
+          </div>
+        `;
+      }
+
+      // СЕКЦИЯ 2: Образец отчёта
+      renderSampleReport(scenario);
+
+      // СЕКЦИЯ 3: Состав работ
+      const steps = [];
+      if (needsStageZero) {
+        steps.push({
+          badge: 'Этап 0 · Обязательно',
+          highlight: 'amber',
+          title: APP_CONFIG.stageZero.stepTitle,
+          duration: APP_CONFIG.stageZero.stepDuration,
+          desc: APP_CONFIG.stageZero.stepDesc
+        });
+      }
+      scenario.workSteps.forEach((st, idx) => {
+        steps.push({
+          badge: `Этап ${idx + 1}`,
+          highlight: 'default',
+          title: st.title,
+          duration: st.duration,
+          desc: st.desc
+        });
+      });
+      if (branchObj.multiFlag) {
+        steps.push({
+          badge: 'Масштаб · Филиалы',
+          highlight: 'teal',
+          title: APP_CONFIG.scaleWorkItems.multiBranch.title,
+          duration: APP_CONFIG.scaleWorkItems.multiBranch.duration,
+          desc: APP_CONFIG.scaleWorkItems.multiBranch.desc
+        });
+      }
+      if (entityObj.multiFlag) {
+        steps.push({
+          badge: 'Масштаб · Юрлица',
+          highlight: 'teal',
+          title: APP_CONFIG.scaleWorkItems.multiEntity.title,
+          duration: APP_CONFIG.scaleWorkItems.multiEntity.duration,
+          desc: APP_CONFIG.scaleWorkItems.multiEntity.desc
+        });
+      }
+      if (profileObj.multiFlag) {
+        steps.push({
+          badge: `Профиль · ${profileObj.sub}`,
+          highlight: 'teal',
+          title: 'Аллокация общих затрат и маржинальности по всем направлениям клиники',
+          duration: `${profileObj.extraDays} раб. дн.`,
+          desc: 'Разносим аренду кабинетов, маркетинг и ФОТ администраторов с учётом загрузки и специфики каждого медицинского направления.'
+        });
+      }
+
+      renderWorkStepsList(steps);
+
+      // СЕКЦИЯ 4: Матрица «Исходные данные -> Решения»
+      renderMatrixLists(scenario.inputsNeeded, scenario.decisionsUnlocked);
+
+      // СЕКЦИЯ 5: Артефакты
+      document.getElementById('artifacts-section-title').textContent = 'Что вы получаете на руки (артефакты разового проекта)';
+      renderArtifactsGrid(APP_CONFIG.diagnosticsArtifacts);
+
+      // СЕКЦИЯ 6: Предварительный расчёт стоимости
+      renderCostBreakdown(estimate);
+
+      // CTA & Мобильная плашка
+      document.getElementById('primary-cta-label').textContent = state.sharedMode
+        ? 'Обсудить этот план с финдиректором'
+        : 'Получить программу диагностики для моей клиники';
+      document.getElementById('form-offer-item-1').textContent = needsStageZero
+        ? 'PDF-файл с выбранным объёмом работ (включая Этап 0), расчётом стоимости и образцом отчёта'
+        : 'PDF-файл с выбранным объёмом работ, ориентировочным расчётом стоимости и образцом отчёта';
+
+      document.getElementById('mobile-bar-summary').textContent = `Ваша программа готова (${steps.length} ${pluralStages(steps.length)})`;
+      document.getElementById('mobile-bar-sub').textContent = `${daysMin}–${daysMax} раб. дн. · ${formatRubRange(minTotal, maxTotal)}`;
+    }
+
+    function renderSupportProposal(branchObj, entityObj) {
+      const sup = APP_CONFIG.supportScreen;
+      const activeBlocks = sup.blocks.filter(b => state.supportBlocks.includes(b.id));
+      const estimate = calculateCostEstimate();
+
+      document.getElementById('doc-badge-type').textContent = 'Финансовое сопровождение';
+      document.getElementById('doc-title').textContent = sup.docTitle;
+      document.getElementById('doc-subtitle').textContent = sup.docSubtitle;
+      document.getElementById('doc-duration').textContent = 'Запуск за 5–7 дней';
+      document.getElementById('doc-price-range').textContent = formatRubRange(estimate.minTotal, estimate.maxTotal, '/мес');
+      document.getElementById('doc-duration-note').textContent = 'Платёжный блок запускается в первую неделю';
+
+      // Плашка активного платёжного блока
+      document.getElementById('doc-stage-zero-container').innerHTML = `
+        <div class="rounded-2xl bg-teal-50 border border-teal-200 p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="text-xs sm:text-sm text-teal-950 leading-relaxed">
+            <span class="font-bold">Платёжный блок уже включён в программу:</span> наводим порядок в заявках на оплату, строим платёжный календарь на 30–60 дней и защищаем клинику от внезапных кассовых разрывов.
+          </div>
+        </div>
+      `;
+
+      renderSampleReport(sup);
+
+      const steps = activeBlocks.map((b, i) => ({
+        badge: i === 0 ? 'Базовый блок · Платежи' : `Модуль ${i + 1}`,
+        highlight: i === 0 ? 'teal' : 'default',
+        title: b.title,
+        duration: i === 0 ? 'Запуск: 1-я неделя' : 'Ежемесячно',
+        desc: b.desc
+      }));
+      if (branchObj.multiFlag) {
+        steps.push({
+          badge: 'Масштаб · Филиалы',
+          highlight: 'default',
+          title: 'Раздельные платёжные лимиты и контроль касс по филиалам',
+          duration: 'Включено',
+          desc: 'Исключаем ручное перекидывание денег между клиниками без согласования собственника.'
+        });
+      }
+      if (entityObj.multiFlag) {
+        steps.push({
+          badge: 'Масштаб · Юрлица',
+          highlight: 'default',
+          title: 'Единый платёжный календарь по всем юрлицам и расчётным счетам',
+          duration: 'Включено',
+          desc: 'Консолидированный остаток денег группы компаний на одном экране.'
+        });
+      }
+
+      renderWorkStepsList(steps);
+      renderMatrixLists(sup.inputsNeeded, sup.decisionsUnlocked);
+      document.getElementById('artifacts-section-title').textContent = 'Что внедряем и ведём ежемесячно';
+      renderArtifactsGrid(sup.artifacts);
+      renderCostBreakdown(estimate);
+
+      document.getElementById('primary-cta-label').textContent = state.sharedMode
+        ? 'Обсудить условия сопровождения'
+        : 'Получить программу сопровождения для моей клиники';
+      document.getElementById('form-offer-item-1').textContent = 'PDF-файл с составом сопровождения, расчётом стоимости и образцом календаря';
+
+      document.getElementById('mobile-bar-summary').textContent = `Сопровождение (${steps.length} ${pluralStages(steps.length)})`;
+      document.getElementById('mobile-bar-sub').textContent = `Запуск 5–7 дн. · ${formatRubRange(estimate.minTotal, estimate.maxTotal, '/мес')}`;
+    }
+
+    function pluralStages(n) {
+      if (n === 1) return 'этап';
+      if (n >= 2 && n <= 4) return 'этапа';
+      return 'этапов';
+    }
+
+    function renderWorkStepsList(steps) {
+      document.getElementById('scope-count-badge').textContent = `${steps.length} ${pluralStages(steps.length)}`;
+      const listEl = document.getElementById('work-scope-list');
+      listEl.innerHTML = steps.map(step => {
+        const cardStyle = step.highlight === 'amber'
+          ? 'border-amber-300 bg-amber-50/50'
+          : step.highlight === 'teal'
+            ? 'border-teal-200 bg-teal-50/40'
+            : 'border-slate-200 bg-white';
+        const badgeStyle = step.highlight === 'amber'
+          ? 'bg-amber-200/80 text-amber-900'
+          : step.highlight === 'teal'
+            ? 'bg-teal-100 text-teal-800'
+            : 'bg-slate-100 text-slate-700';
+
+        return `
+          <div class="rounded-2xl border p-4 transition-all ${cardStyle}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide ${badgeStyle}">
+                ${step.badge}
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500 tabular-nums">${step.duration}</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 leading-snug">${step.title}</div>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${step.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMatrixLists(inputs, decisions) {
+      document.getElementById('matrix-inputs-list').innerHTML = inputs.map(item => `
+        <li class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0"></span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('matrix-decisions-list').innerHTML = decisions.map(item => `
+        <li class="flex items-start gap-2">
+          <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>${item}</span>
+        </li>
+      `).join('');
+    }
+
+    function renderArtifactsGrid(artifacts) {
+      const iconMap = {
+        report: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>`,
+        list: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>`,
+        meeting: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`
+      };
+
+      document.getElementById('artifacts-grid').innerHTML = artifacts.map(art => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-teal-700 flex items-center justify-center shadow-sm">
+            ${iconMap[art.icon] || iconMap.report}
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${art.title}</div>
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">${art.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================================
+     * РЕНДЕРИНГ HERO, БАННЕРА-МОСТИКА И РЕЖИМА ПРОСМОТРА (SHARED КП)
+     * =========================================================================
+     */
+    function renderHeroAndLayout() {
+      const bridgeEl = document.getElementById('context-bridge-banner');
+      const heroEyebrow = document.getElementById('hero-eyebrow');
+      const heroTitle = document.getElementById('hero-title');
+      const heroSubtitle = document.getElementById('hero-subtitle');
+
+      // Контекстная плашка при переходе из шуточного теста или в режиме партнёрского КП
+      if (state.sharedMode) {
+        bridgeEl.className = 'mb-6 rounded-2xl p-4 sm:p-5 border border-slate-300 bg-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        bridgeEl.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-900 text-teal-400 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-900">Режим просмотра готового КП (партнёрская ссылка #${state.sharedProposalId})</div>
+              <div class="text-xs text-slate-600 mt-0.5">Параметры клиники уже зафиксированы. Вы можете изучить документ, распечатать PDF или обсудить этот план с нашей командой.</div>
+            </div>
+          </div>
+          <button type="button" id="banner-print-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition">
+            Скачать / Печать PDF
+          </button>
+        `;
+        bridgeEl.querySelector('#banner-print-btn').addEventListener('click', () => window.print());
+      } else if (state.fromQuiz && state.quizContextKey && APP_CONFIG.quizBanners[state.quizContextKey]) {
+        const b = APP_CONFIG.quizBanners[state.quizContextKey];
+        const toneClasses = b.tone === 'indigo'
+          ? 'border-indigo-200 bg-indigo-50/80 text-indigo-950'
+          : 'border-teal-200 bg-teal-50/80 text-teal-950';
+        const pillClasses = b.tone === 'indigo'
+          ? 'bg-indigo-600 text-white'
+          : 'bg-teal-600 text-white';
+
+        bridgeEl.className = `mb-6 rounded-2xl p-4 sm:p-5 border shadow-sm ${toneClasses}`;
+        bridgeEl.innerHTML = `
+          <span class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-2 ${pillClasses}">${b.badge}</span>
+          <div class="text-sm sm:text-base font-bold leading-snug">${b.title}</div>
+          <p class="text-xs sm:text-sm opacity-85 mt-1 leading-relaxed">${b.text}</p>
+        `;
+      } else {
+        bridgeEl.className = 'hidden';
+      }
+
+      // Hero заголовки
+      if (state.route === 'diagnostics') {
+        heroEyebrow.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span> Интерактивное КП · Финансовая диагностика клиник`;
+        heroTitle.textContent = 'Куда уходит прибыль клиники?';
+        heroSubtitle.textContent = 'Соберите программу разовой диагностики за 1 минуту: выберите главную проблему, масштаб и текущие отчёты — сразу покажем образец итогового отчёта, этапы и сроки.';
+      } else {
+        heroEyebrow.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span> Интерактивное КП · Финансовое сопровождение`;
+        heroTitle.textContent = 'Порядок в платежах и защита от кассовых разрывов';
+        heroSubtitle.textContent = 'Платёжный блок уже добавлен в программу. Настройте дополнительные модули сопровождения и посмотрите образец платёжного календаря клиники.';
+      }
+
+      // Переключатели продуктов в шапке и мобилке
+      document.querySelectorAll('.product-tab-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-switch-route') === state.route;
+        btn.className = isCurrent
+          ? 'product-tab-btn flex-1 md:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition-all'
+          : 'product-tab-btn flex-1 md:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all';
+      });
+
+      // Видимость левой панели конфигурации (скрываем в Shared Mode)
+      const configPanel = document.getElementById('configurator-panel');
+      const docWrapper = document.getElementById('proposal-document-wrapper');
+      const exitShareBtn = document.getElementById('header-share-mode-exit');
+      const printKpBtn = document.getElementById('btn-print-kp');
+
+      if (state.sharedMode) {
+        configPanel.classList.add('hidden');
+        docWrapper.className = 'lg:col-span-12 max-w-4xl mx-auto w-full';
+        exitShareBtn.classList.remove('hidden');
+        exitShareBtn.classList.add('inline-flex');
+        printKpBtn.classList.remove('hidden');
+        printKpBtn.classList.add('inline-flex');
+      } else {
+        configPanel.classList.remove('hidden');
+        docWrapper.className = 'lg:col-span-7';
+        exitShareBtn.classList.add('hidden');
+        exitShareBtn.classList.remove('inline-flex');
+        printKpBtn.classList.add('hidden');
+        printKpBtn.classList.remove('inline-flex');
+      }
+
+      // Переключение внутренностей конфигуратора
+      document.getElementById('config-diagnostics').classList.toggle('hidden', state.route !== 'diagnostics');
+      document.getElementById('config-support').classList.toggle('hidden', state.route !== 'support');
+    }
+
+    /**
+     * =========================================================================
+     * РЕНДЕРИНГ ПАНЕЛИ АНАЛИТИКИ И CRM
+     * =========================================================================
+     */
+    function renderAnalyticsDrawer() {
+      document.getElementById('analytics-counter-badge').textContent = state.events.length;
+      document.getElementById('crm-payload-preview').textContent = JSON.stringify(buildCrmPayload(), null, 2);
+
+      const listEl = document.getElementById('analytics-events-list');
+      if (state.events.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center">События появятся при взаимодействии с КП</div>';
+        return;
+      }
+      listEl.innerHTML = state.events.map(ev => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-bold text-teal-700">${ev.event}</span>
+            <span class="text-slate-400 tabular-nums">${ev.time}</span>
+          </div>
+          ${Object.keys(ev.payload).length ? `<div class="text-slate-600 font-mono mt-1 break-all">${JSON.stringify(ev.payload)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderDemoRouteButtons();
+      renderHeroAndLayout();
+      renderPainOptions();
+      renderScaleSelectors('branches-selector', 'entities-selector', 'staff-selector', 'profile-selector');
+      renderScaleSelectors('support-branches-selector', 'support-entities-selector', 'support-staff-selector', 'support-profile-selector');
+      renderReportCheckboxes();
+      renderSupportBlocks();
+      renderProposalDocument();
+      renderAnalyticsDrawer();
+    }
+
+    /**
+     * =========================================================================
+     * ОБРАБОТЧИКИ СОБЫТИЙ И МОДАЛЬНЫХ ОКОН
+     * =========================================================================
+     */
+    function openLeadModal() {
+      trackEvent('cta_clicked', { route: state.route, pain: state.pain, need_stage_zero: computeNeedsStageZero() });
+      document.getElementById('lead-modal-form-view').classList.remove('hidden');
+      document.getElementById('lead-modal-thankyou-view').classList.add('hidden');
+      document.getElementById('slot-confirmed-msg').classList.add('hidden');
+      document.getElementById('lead-modal').classList.remove('hidden');
+    }
+
+    function initEventListeners() {
+      // Переключатели продуктов (Диагностика / Сопровождение)
+      document.querySelectorAll('[data-switch-route]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-switch-route');
+          state.route = target;
+          state.sharedMode = false;
+          state.fromQuiz = false;
+          state.quizContextKey = null;
+          safeUpdateUrlQuery(target === 'support' ? '?route=support&block=payments' : '');
+          renderAll();
+        });
+      });
+
+      // Выход из режима партнёрского просмотра
+      document.getElementById('header-share-mode-exit').addEventListener('click', () => {
+        state.sharedMode = false;
+        safeUpdateUrlQuery('');
+        renderAll();
+        showToast('Открыт режим редактирования параметров КП');
+      });
+
+      // Печать PDF
+      document.getElementById('btn-print-kp').addEventListener('click', () => window.print());
+
+      // Развернуть образец отчёта на весь экран
+      document.getElementById('btn-expand-report-modal').addEventListener('click', () => {
+        trackEvent('sample_report_interacted', { action: 'fullscreen_opened', route: state.route });
+        document.getElementById('report-fullscreen-modal').classList.remove('hidden');
+      });
+
+      // Кнопки CTA
+      document.getElementById('btn-primary-cta').addEventListener('click', openLeadModal);
+      document.getElementById('mobile-bar-cta-btn').addEventListener('click', openLeadModal);
+      document.getElementById('mobile-bar-scroll-btn').addEventListener('click', () => {
+        document.getElementById('proposal-document-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Переключатель мессенджера в форме (CRO-гипотеза)
+      document.getElementById('toggle-messenger').addEventListener('change', (e) => {
+        document.getElementById('messenger-input-wrap').classList.toggle('hidden', !e.target.checked);
+      });
+
+      // Отправка формы лида
+      document.getElementById('lead-capture-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('input-name');
+        const emailInput = document.getElementById('input-email');
+        const consentInput = document.getElementById('input-consent');
+        const messengerToggle = document.getElementById('toggle-messenger');
+        const messengerInput = document.getElementById('input-messenger');
+
+        let valid = true;
+        const nameVal = nameInput.value.trim();
+        const emailVal = emailInput.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        document.getElementById('err-name').classList.toggle('hidden', Boolean(nameVal));
+        if (!nameVal) valid = false;
+
+        document.getElementById('err-email').classList.toggle('hidden', emailRegex.test(emailVal));
+        if (!emailRegex.test(emailVal)) valid = false;
+
+        document.getElementById('err-consent').classList.toggle('hidden', consentInput.checked);
+        if (!consentInput.checked) valid = false;
+
+        if (!valid) return;
+
+        // Генерация уникального proposal_id и персональной ссылки
+        const proposalId = Math.random().toString(36).substring(2, 8);
+        state.sharedProposalId = proposalId;
+        state.clientName = nameVal;
+        const shareUrl = buildShareUrl(proposalId);
+
+        trackEvent('lead_submitted', {
+          proposal_id: proposalId,
+          has_messenger: messengerToggle.checked && Boolean(messengerInput.value.trim()),
+          crm_payload: buildCrmPayload()
+        });
+
+        document.getElementById('ty-email-display').textContent = emailVal;
+        document.getElementById('ty-share-url').value = shareUrl;
+
+        document.getElementById('lead-modal-form-view').classList.add('hidden');
+        document.getElementById('lead-modal-thankyou-view').classList.remove('hidden');
+      });
+
+      // Копирование ссылки на КП
+      document.getElementById('btn-copy-share-link').addEventListener('click', () => {
+        const url = document.getElementById('ty-share-url').value;
+        copyTextFallback(url);
+      });
+
+      // Предпросмотр того, как КП откроется у партнёра
+      document.getElementById('btn-preview-partner-view').addEventListener('click', () => {
+        const shareUrl = document.getElementById('ty-share-url').value;
+        const qIndex = shareUrl.indexOf('?');
+        const query = qIndex !== -1 ? shareUrl.slice(qIndex) : '';
+        document.getElementById('lead-modal').classList.add('hidden');
+        safeUpdateUrlQuery(query);
+        applyQueryString(query);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Открыта чистая версия КП для партнёра');
+      });
+
+      // Выбор слота на 15-минутный созвон
+      document.querySelectorAll('.slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const slot = btn.getAttribute('data-slot');
+          document.querySelectorAll('.slot-btn').forEach(b => {
+            b.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+            b.classList.add('bg-white', 'text-slate-800', 'border-teal-200');
+          });
+          btn.classList.remove('bg-white', 'text-slate-800', 'border-teal-200');
+          btn.classList.add('bg-teal-600', 'text-white', 'border-teal-600');
+
+          const msgEl = document.getElementById('slot-confirmed-msg');
+          msgEl.textContent = `Слот «${slot}» предварительно забронирован — приглашение придёт на указанный email.`;
+          msgEl.classList.remove('hidden');
+          trackEvent('call_slot_selected', { slot });
+        });
+      });
+
+      // Панель CRM & Аналитики
+      document.getElementById('btn-open-analytics-drawer').addEventListener('click', () => {
+        renderAnalyticsDrawer();
+        document.getElementById('analytics-drawer-backdrop').classList.remove('hidden');
+      });
+      document.getElementById('btn-clear-events').addEventListener('click', () => {
+        state.events = [];
+        renderAnalyticsDrawer();
+      });
+
+      // Универсальное закрытие модалок
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-close-modal');
+          document.getElementById(id).classList.add('hidden');
+        });
+      });
+
+      // Закрытие модалок по клику на фон
+      ['report-fullscreen-modal', 'lead-modal', 'analytics-drawer-backdrop'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) el.classList.add('hidden');
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * СТАРТ ПРИЛОЖЕНИЯ
+     * =========================================================================
+     */
+    function bootstrapApp() {
+      try {
+        initEventListeners();
+        applyQueryString(window.location.search, true);
+      } catch (err) {
+        console.error('Ошибка инициализации ИКП:', err);
+        showToast('Не удалось инициализировать конфигуратор — обновите страницу');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+  </script>
+</body>
+</html>
